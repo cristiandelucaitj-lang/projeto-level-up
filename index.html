@@ -369,45 +369,6 @@
                 <input id="profile-name" type="text" class="text-input" maxlength="28" required />
               </div>
 
-              <div class="field-group">
-                <label class="field-label">Ritmo diário de frases novas</label>
-                <div id="pace-picker" class="pace-picker" role="radiogroup" aria-label="Escolha seu ritmo diário">
-                  <button type="button" class="pace-chip" data-pace="2">
-                    <strong>🌱 2/dia</strong>
-                    <small>Recomendado</small>
-                  </button>
-                  <button type="button" class="pace-chip" data-pace="3">
-                    <strong>⚡ 3/dia</strong>
-                    <small>Animado</small>
-                  </button>
-                  <button type="button" class="pace-chip" data-pace="4">
-                    <strong>🔥 4/dia</strong>
-                    <small>Intenso</small>
-                  </button>
-                </div>
-                <p class="field-hint">
-                  2 frases novas por dia é o ritmo mais saudável na repetição espaçada para fixar sem acumular revisões.
-                </p>
-              </div>
-
-              <div class="field-group">
-                <label class="field-label">Aparência do app</label>
-                <div id="theme-picker" class="pace-picker" role="radiogroup" aria-label="Escolha o tema visual">
-                  <button type="button" class="pace-chip theme-chip" data-theme-val="auto">
-                    <strong>📱 Auto</strong>
-                    <small>Do celular</small>
-                  </button>
-                  <button type="button" class="pace-chip theme-chip" data-theme-val="light">
-                    <strong>☀️ Claro</strong>
-                    <small>Luminoso</small>
-                  </button>
-                  <button type="button" class="pace-chip theme-chip" data-theme-val="dark">
-                    <strong>🌙 Escuro</strong>
-                    <small>Noturno</small>
-                  </button>
-                </div>
-              </div>
-
               <div id="profile-reminders-section" class="field-group">
                 <label for="profile-time" class="field-label">Meus lembretes salvos</label>
 
@@ -545,11 +506,95 @@
             </form>
           </div>
         </section>
+
+        <!-- =========================================================
+             SUB-TELA 6: CONFIGURAÇÕES (RITMO, TEMA E SONS)
+        ========================================================== -->
+        <section id="view-settings" class="profile-view hidden" aria-label="Configurações do aplicativo">
+          <div class="profile-view-card">
+            <div class="profile-view-head">
+              <div>
+                <h2 class="profile-view-title">⚙️ Configurações</h2>
+                <p class="profile-view-sub">Personalize seu ritmo de estudo, tema e sons</p>
+              </div>
+              <button type="button" id="btn-close-settings" class="btn btn-ghost btn-sm">← Voltar</button>
+            </div>
+
+            <div class="profile-view-form">
+              <!-- Meta Diária Personalizável -->
+              <div class="settings-block">
+                <div class="field-label-row">
+                  <label class="field-label">Frases novas por dia</label>
+                  <span class="recommended-tag">Recomendado: 2/dia</span>
+                </div>
+
+                <div class="pace-custom-row">
+                  <button type="button" id="btn-pace-minus" class="stepper-btn pace-step-btn" aria-label="Diminuir frases por dia">−</button>
+                  <div class="pace-current-display">
+                    <strong id="settings-pace-value">2</strong>
+                    <span>frases novas por dia</span>
+                  </div>
+                  <button type="button" id="btn-pace-plus" class="stepper-btn pace-step-btn" aria-label="Aumentar frases por dia">+</button>
+                </div>
+
+                <div class="pace-presets-row" aria-label="Atalhos de meta diária">
+                  <button type="button" class="pace-mini-chip" data-pace="1">1/dia</button>
+                  <button type="button" class="pace-mini-chip" data-pace="2">2/dia ⭐</button>
+                  <button type="button" class="pace-mini-chip" data-pace="3">3/dia</button>
+                  <button type="button" class="pace-mini-chip" data-pace="5">5/dia</button>
+                </div>
+
+                <p id="settings-pace-feedback" class="pace-feedback-box">
+                  ✅ Ritmo recomendado! Ideal para fixar sem acumular revisões.
+                </p>
+              </div>
+
+              <!-- Aparência / Tema -->
+              <div class="settings-block">
+                <label class="field-label">Aparência do app</label>
+                <div id="theme-picker" class="pace-picker" role="radiogroup" aria-label="Escolha o tema visual">
+                  <button type="button" class="pace-chip theme-chip" data-theme-val="auto">
+                    <strong>📱 Auto</strong>
+                    <small>Do celular</small>
+                  </button>
+                  <button type="button" class="pace-chip theme-chip" data-theme-val="light">
+                    <strong>☀️ Claro</strong>
+                    <small>Luminoso</small>
+                  </button>
+                  <button type="button" class="pace-chip theme-chip" data-theme-val="dark">
+                    <strong>🌙 Escuro</strong>
+                    <small>Noturno</small>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Efeitos Sonoros -->
+              <div class="settings-block">
+                <div class="settings-toggle-row">
+                  <div>
+                    <div class="field-label">Efeitos sonoros</div>
+                    <p id="settings-sfx-desc" class="settings-toggle-sub">Sons leves ao acertar ou concluir</p>
+                  </div>
+                  <button type="button" id="btn-settings-sfx" class="btn btn-teal btn-sm">
+                    🔔 Ativados
+                  </button>
+                </div>
+              </div>
+
+              <!-- Atalhos úteis -->
+              <div class="settings-links">
+                <button type="button" id="btn-settings-go-profile" class="btn btn-ghost btn-sm btn-block">
+                  👤 Ir para Meu Perfil e Lembretes
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
 
       <!-- Fixed Footer -->
       <footer class="app-footer">
-        <span>Projeto Level Up <strong id="app-version-label">v1.9</strong> • 100% Local &amp; Privado 🛡️</span>
+        <span>Projeto Level Up <strong id="app-version-label">v2.0</strong> • 100% Local &amp; Privado 🛡️</span>
       </footer>
     </div>
   </div>
@@ -603,6 +648,14 @@
           </span>
         </button>
 
+        <button type="button" id="menu-item-settings" class="drawer-item">
+          <span class="drawer-item-icon" aria-hidden="true">⚙️</span>
+          <span class="drawer-item-text">
+            <strong>Configurações</strong>
+            <small>Frases por dia, tema e sons</small>
+          </span>
+        </button>
+
         <button type="button" id="menu-item-feedback" class="drawer-item">
           <span class="drawer-item-icon" aria-hidden="true">💡</span>
           <span class="drawer-item-text">
@@ -612,22 +665,6 @@
         </button>
 
         <div class="drawer-divider"></div>
-
-        <button type="button" id="menu-item-theme" class="drawer-item">
-          <span id="menu-theme-icon" class="drawer-item-icon" aria-hidden="true">📱</span>
-          <span class="drawer-item-text">
-            <strong>Aparência / Tema</strong>
-            <small id="menu-theme-status">Automático (do celular)</small>
-          </span>
-        </button>
-
-        <button type="button" id="menu-item-sfx" class="drawer-item">
-          <span id="menu-sfx-icon" class="drawer-item-icon" aria-hidden="true">🔔</span>
-          <span class="drawer-item-text">
-            <strong>Efeitos Sonoros</strong>
-            <small id="menu-sfx-status">Ativados</small>
-          </span>
-        </button>
 
         <button type="button" id="menu-item-admin" class="drawer-item">
           <span class="drawer-item-icon" aria-hidden="true">🔒</span>

@@ -28,7 +28,7 @@ https://cristiandelucaitj-lang.github.io/projeto-level-up/
    - Tela comemorativa com confetes ao zerar o dia: *"Missão cumprida por hoje! Volte amanhã 🚀"*, incluindo:
      - **Painel de evolução (sem spoilers):** resumo das frases liberadas até hoje (Aprendendo, Quase lá e Dominadas), com toque rápido para ouvir a pronúncia e ver quando cada frase volta.
      - **Botão "🔓 Fazer +2 frases novas hoje":** permite ao usuário avançar além da meta diária se estiver animado, com orientação saudável de repetição espaçada caso exagere no mesmo dia, mantendo futuras frases sem spoilers até serem desbloqueadas.
-     - **Ritmo diário configurável no Perfil:** 2/dia (Recomendado), 3/dia (Animado) ou 4/dia (Intenso).
+     - **Tela dedicada de Configurações (`⚙️` no menu `☰`):** permite personalizar livremente de 1 a 10 frases novas por dia (com destaque e feedback educativo recomendando 2/dia), escolher o tema visual (**Automático**, **Claro** ou **Escuro**) e ativar/silenciar os efeitos sonoros.
      - **Botão "🔁 Repetir lições de hoje":** inicia um modo de treino extra com as frases liberadas até hoje sem alterar o agendamento SRS.
      - **Botão "⏰ Ver lembretes":** abre diretamente a área de lembretes salvos para visualizar, editar, adicionar ou exportar.
    - **Layout estilo app nativo unificado:** cabeçalho e rodapé fixos presentes desde a tela inicial (boas-vindas), na missão e na tela de Perfil e Lembretes, permitindo ver o avatar e o nome ganhando vida ao vivo no topo e eliminando espaços vazios no topo.
@@ -56,9 +56,9 @@ https://cristiandelucaitj-lang.github.io/projeto-level-up/
 ## Regras Permanentes para Futuras Alterações
 Sempre que qualquer mudança ou nova funcionalidade for feita neste projeto, seguir obrigatoriamente este checklist:
 
-1. **Sempre atualizar as versões para o usuário enxergar as mudanças:**
+1. **Sempre atualizar as versões e curar bem as novidades:**
    - Incrementar `APP_VERSION` em `app.js` (exibida discretamente no rodapé fixo).
-   - Incrementar `TUTORIAL_VERSION` e atualizar `TUTORIAL_WHATS_NEW` em `app.js` para acender o alerta `!` no botão `❓` e mostrar o modal exclusivo de novidades.
+   - Incrementar `TUTORIAL_VERSION` e atualizar `TUTORIAL_WHATS_NEW` em `app.js` com **no máximo 1 a 2 novidades realmente úteis para o usuário final** (nunca listar correções internas de bug ou detalhes técnicos nas novidades!).
    - Incrementar `CACHE_NAME` em `sw.js` para garantir que celulares com o app instalado baixem automaticamente a nova versão.
 2. **Manter o Tutorial Guiado sempre em dia:** revisar os passos de `TUTORIAL_STEPS` em `app.js` sempre que algum botão, tela ou comportamento mudar.
 3. **Linguagem natural e humana (sem indícios de IA):** evitar travessões (`—` / `–`) e frases artificiais em todos os textos visíveis ao usuário (`index.html`, `app.js`, `manifest.webmanifest`).

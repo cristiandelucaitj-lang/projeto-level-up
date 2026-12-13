@@ -8,8 +8,8 @@
 
   const STORAGE_KEY = 'projeto_level_up_state_v1';
   const DEFAULT_PIN = '1234';
-  const APP_VERSION = 'v1.9';
-  const TUTORIAL_VERSION = 10;
+  const APP_VERSION = 'v2.0';
+  const TUTORIAL_VERSION = 11;
   const AVATARS = ['🚀', '🦁', '🦊', '🐼', '🦄', '🎮', '⚡', '🌟', '🐯', '🦋', '🎧', '⚽'];
   const WEEKDAYS = [
     { idx: 0, short: 'D', name: 'Dom', ics: 'SU' },
@@ -24,14 +24,14 @@
 
   const TUTORIAL_WHATS_NEW = [
     {
-      icon: '📅',
-      title: 'Lembretes com Dias da Semana!',
-      text: 'Agora você escolhe exatamente em quais dias da semana quer estudar (Seg a Sex, todos os dias, etc.), sempre mantendo pelo menos 1 lembrete ativo.'
+      icon: '⚙️',
+      title: 'Nova Tela de Configurações',
+      text: 'Agora tema, efeitos sonoros e ritmo de estudo ficam reunidos em Configurações no menu ☰.'
     },
     {
-      icon: '🔔',
-      title: 'Efeitos Sonoros Melhorados!',
-      text: 'Corrigimos o desbloqueio de áudio em celulares Android e iPhone para que os sons de acerto funcionem em qualquer aparelho.'
+      icon: '🎯',
+      title: 'Meta Diária do Seu Jeito',
+      text: 'Personalize quantas frases novas quer estudar por dia (de 1 a 10), sempre com orientação saudável para a memória!'
     }
   ];
 
@@ -93,11 +93,11 @@
     },
     {
       icon: '☰',
-      title: 'Menu, Placar e Mestre',
+      title: 'Menu, Placar e Configurações',
       desc: 'Tudo organizado lá em cima no troféu (🏆) e no menu (☰).',
       items: [
         { icon: '🏆', html: '<strong>Placar da Família:</strong> mande seu link no WhatsApp e dispute o ranking!' },
-        { icon: '🌙', html: '<strong>Tema e Sugestões:</strong> mude para Claro/Escuro ou envie ideias no menu <strong>☰</strong>.' },
+        { icon: '⚙️', html: '<strong>Configurações:</strong> ajuste frases por dia, tema Claro/Escuro e sons no menu <strong>☰</strong>.' },
         { icon: '🔒', html: '<strong>Área do Mestre:</strong> PIN padrão <strong>1234</strong> (trocável e recuperável sem perder nada).' }
       ],
       tip: '✨ Quando aparecer ! no botão ❓, toque para ver as novidades!'
@@ -275,11 +275,8 @@
       if (!['auto', 'light', 'dark'].includes(mergedProfile.theme)) {
         mergedProfile.theme = 'auto';
       }
-      if (![2, 3, 4].includes(Number(mergedProfile.dailyNewGoal))) {
-        mergedProfile.dailyNewGoal = 2;
-      } else {
-        mergedProfile.dailyNewGoal = Number(mergedProfile.dailyNewGoal);
-      }
+      const parsedGoal = parseInt(mergedProfile.dailyNewGoal, 10);
+      mergedProfile.dailyNewGoal = (parsedGoal >= 1 && parsedGoal <= 10) ? parsedGoal : 2;
 
       const mergedStats = { ...base.stats, ...(parsed.stats || {}) };
       if (typeof mergedStats.totalReviews !== 'number' || mergedStats.totalReviews < (mergedStats.reviewedTodayCount || 0)) {
@@ -1047,29 +1044,24 @@
       const ctx = ensureAudioContext();
       if (!ctx) return;
 
-      const schedule = () => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        const now = ctx.currentTime + delay;
+      // Never queue delayed sounds while AudioContext is suspended (avoids phantom sound on later clicks)
+      if (ctx.state !== 'running') return;
 
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, now);
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const now = ctx.currentTime + delay;
 
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.exponentialRampToValueAtTime(volume, now + 0.018);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
 
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + duration + 0.025);
-      };
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(volume, now + 0.018);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
-      if (ctx.state === 'suspended') {
-        ctx.resume().then(schedule).catch(() => {});
-      } else {
-        schedule();
-      }
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.025);
     } catch {
       // Audio playback blocked or unsupported
     }
@@ -1201,6 +1193,7 @@
     viewProfile: document.getElementById('view-profile'),
     viewLeaderboard: document.getElementById('view-leaderboard'),
     viewFeedback: document.getElementById('view-feedback'),
+    viewSettings: document.getElementById('view-settings'),
     viewApp: document.getElementById('view-app'),
     appScrollBody: document.getElementById('app-scroll-body'),
     appVersionLabel: document.getElementById('app-version-label'),
@@ -1236,14 +1229,19 @@
     menuItemProfile: document.getElementById('menu-item-profile'),
     menuItemLeaderboard: document.getElementById('menu-item-leaderboard'),
     menuItemTutorial: document.getElementById('menu-item-tutorial'),
+    menuItemSettings: document.getElementById('menu-item-settings'),
     menuItemFeedback: document.getElementById('menu-item-feedback'),
-    menuItemTheme: document.getElementById('menu-item-theme'),
-    menuThemeIcon: document.getElementById('menu-theme-icon'),
-    menuThemeStatus: document.getElementById('menu-theme-status'),
-    menuItemSfx: document.getElementById('menu-item-sfx'),
-    menuSfxIcon: document.getElementById('menu-sfx-icon'),
-    menuSfxStatus: document.getElementById('menu-sfx-status'),
     menuItemAdmin: document.getElementById('menu-item-admin'),
+
+    // Settings Sub-View
+    btnCloseSettings: document.getElementById('btn-close-settings'),
+    btnPaceMinus: document.getElementById('btn-pace-minus'),
+    btnPacePlus: document.getElementById('btn-pace-plus'),
+    settingsPaceValue: document.getElementById('settings-pace-value'),
+    settingsPaceFeedback: document.getElementById('settings-pace-feedback'),
+    btnSettingsSfx: document.getElementById('btn-settings-sfx'),
+    settingsSfxDesc: document.getElementById('settings-sfx-desc'),
+    btnSettingsGoProfile: document.getElementById('btn-settings-go-profile'),
 
     // Leaderboard Sub-View
     btnCloseLeaderboard: document.getElementById('btn-close-leaderboard'),
@@ -1387,7 +1385,8 @@
   let state = loadState();
   let sessionQueue = [];
   let isPracticeMode = false;
-  let activeSubView = 'mission'; // 'mission' | 'profile' | 'leaderboard' | 'feedback'
+  let hasAnsweredInThisSession = false;
+  let activeSubView = 'mission'; // 'mission' | 'profile' | 'leaderboard' | 'feedback' | 'settings'
   let selectedFeedbackCategory = 'Nova ideia ✨';
   let practiceCompletedCount = 0;
   let practiceTotalCount = 0;
@@ -1425,29 +1424,50 @@
       el.metaThemeColor.setAttribute('content', resolved === 'dark' ? '#110C22' : '#6C3CE9');
     }
 
-    if (el.menuThemeIcon && el.menuThemeStatus) {
-      if (pref === 'dark') {
-        el.menuThemeIcon.textContent = '🌙';
-        el.menuThemeStatus.textContent = 'Modo Escuro';
-      } else if (pref === 'light') {
-        el.menuThemeIcon.textContent = '☀️';
-        el.menuThemeStatus.textContent = 'Modo Claro';
-      } else {
-        el.menuThemeIcon.textContent = '📱';
-        el.menuThemeStatus.textContent = `Automático (${resolved === 'dark' ? 'Escuro' : 'Claro'})`;
-      }
-    }
-
     document.querySelectorAll('.theme-chip').forEach((chip) => {
       chip.classList.toggle('selected', chip.getAttribute('data-theme-val') === pref);
     });
   }
 
-  function syncPaceChipsUI() {
-    const currentPace = String(state.profile.dailyNewGoal || 2);
-    document.querySelectorAll('.pace-chip[data-pace]').forEach((chip) => {
-      chip.classList.toggle('selected', chip.getAttribute('data-pace') === currentPace);
+  function renderSettingsView() {
+    const pace = Number(state.profile.dailyNewGoal) || 2;
+    el.settingsPaceValue.textContent = String(pace);
+    el.btnPaceMinus.disabled = pace <= 1;
+    el.btnPacePlus.disabled = pace >= 10;
+
+    document.querySelectorAll('.pace-mini-chip').forEach((chip) => {
+      chip.classList.toggle('selected', parseInt(chip.getAttribute('data-pace'), 10) === pace);
     });
+
+    let msg = '';
+    let isWarn = false;
+    if (pace === 1) {
+      msg = '🌱 Super leve: ideal para dias bem corridos sem perder a sequência.';
+    } else if (pace === 2) {
+      msg = '✅ Ritmo recomendado! O ponto ideal da repetição espaçada para fixar sem acumular revisões.';
+    } else if (pace === 3) {
+      msg = '⚡ Ritmo animado: ótimo para quem já criou o hábito diário.';
+    } else if (pace <= 5) {
+      msg = '🔥 Ritmo intenso: exige um pouco mais de tempo nas revisões dos próximos dias.';
+      isWarn = true;
+    } else {
+      msg = '⚠️ Ritmo muito alto: cuidado para não acumular muitas revisões e acabar cansando!';
+      isWarn = true;
+    }
+
+    el.settingsPaceFeedback.textContent = msg;
+    el.settingsPaceFeedback.classList.toggle('pace-warn', isWarn);
+
+    updateSfxSettingsUI();
+    applyTheme();
+  }
+
+  function setDailyPace(newPace) {
+    const clamped = Math.max(1, Math.min(10, parseInt(newPace, 10) || 2));
+    state.profile.dailyNewGoal = clamped;
+    saveState();
+    ensureDailyGoalUnlocked();
+    renderSettingsView();
   }
 
   if (systemDarkQuery && typeof systemDarkQuery.addEventListener === 'function') {
@@ -1457,9 +1477,19 @@
   }
 
   /* =========================================================
-     AVATAR PICKER RENDERER (WhatsApp Single-Row Style)
+     AVATAR PICKER RENDERER (WhatsApp Single-Row Style, DOM-reusing)
   ========================================================= */
   function renderAvatarPicker(container, selected, onSelect) {
+    const existingButtons = container.querySelectorAll('.avatar-option');
+    if (existingButtons.length === AVATARS.length) {
+      existingButtons.forEach((btn) => {
+        const isSel = btn.textContent === selected;
+        btn.classList.toggle('selected', isSel);
+        btn.setAttribute('aria-checked', isSel ? 'true' : 'false');
+      });
+      return;
+    }
+
     container.innerHTML = '';
     AVATARS.forEach((emoji) => {
       const btn = document.createElement('button');
@@ -1471,9 +1501,8 @@
       btn.addEventListener('click', () => {
         onSelect(emoji);
         renderAvatarPicker(container, emoji, onSelect);
-        const activeBtn = container.querySelector('.avatar-option.selected');
-        if (activeBtn && activeBtn.scrollIntoView) {
-          activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        if (btn.scrollIntoView) {
+          btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
         }
       });
       container.appendChild(btn);
@@ -1720,9 +1749,17 @@
     return { text: 'Nível 3 ⚡', cls: 'level-rising' };
   }
 
-  function updateSfxMenuUI() {
-    if (el.menuSfxIcon) el.menuSfxIcon.textContent = state.profile.sfxEnabled ? '🔔' : '🔕';
-    if (el.menuSfxStatus) el.menuSfxStatus.textContent = state.profile.sfxEnabled ? 'Ativados' : 'Silenciados';
+  function updateSfxSettingsUI() {
+    if (!el.btnSettingsSfx) return;
+    if (state.profile.sfxEnabled) {
+      el.btnSettingsSfx.textContent = '🔔 Ativados';
+      el.btnSettingsSfx.className = 'btn btn-teal btn-sm';
+      el.settingsSfxDesc.textContent = 'Sons leves ao acertar ou concluir';
+    } else {
+      el.btnSettingsSfx.textContent = '🔕 Silenciados';
+      el.btnSettingsSfx.className = 'btn btn-ghost btn-sm';
+      el.settingsSfxDesc.textContent = 'Efeitos sonoros desligados';
+    }
   }
 
   function navigateToSubView(viewName) {
@@ -1808,16 +1845,28 @@
   function renderView() {
     if (el.appVersionLabel) el.appVersionLabel.textContent = APP_VERSION;
     if (el.menuVersionLabel) el.menuVersionLabel.textContent = APP_VERSION;
-    updateSfxMenuUI();
+    updateSfxSettingsUI();
 
     el.viewOnboarding.classList.add('hidden');
     el.viewMission.classList.add('hidden');
     el.viewProfile.classList.add('hidden');
     el.viewLeaderboard.classList.add('hidden');
     el.viewFeedback.classList.add('hidden');
+    el.viewSettings.classList.add('hidden');
 
     if (activeSubView === 'feedback') {
       el.viewFeedback.classList.remove('hidden');
+      if (state.profile.name) {
+        renderHeaderAndStrip();
+      } else {
+        updateLiveHeaderPreview(el.onboardingName.value, selectedOnboardingAvatar);
+      }
+      return;
+    }
+
+    if (activeSubView === 'settings') {
+      el.viewSettings.classList.remove('hidden');
+      renderSettingsView();
       if (state.profile.name) {
         renderHeaderAndStrip();
       } else {
@@ -1879,7 +1928,7 @@
     el.headerAvatar.textContent = state.profile.avatar || '🚀';
     el.headerName.textContent = state.profile.name;
     el.headerStreak.textContent = String(state.stats.streak || 0);
-    updateSfxMenuUI();
+    updateSfxSettingsUI();
     const hasTutorialNews = (state.profile.lastSeenTutorialVersion || 0) < TUTORIAL_VERSION;
     el.tutorialBadge.classList.toggle('hidden', !hasTutorialNews);
 
@@ -2051,7 +2100,7 @@
       el.completeMastered.textContent = String(masteredCount);
       renderCompleteProgress();
 
-      if (!celebrationFired) {
+      if (!celebrationFired && hasAnsweredInThisSession) {
         celebrationFired = true;
         playSound('complete');
         setTimeout(() => launchConfetti({ count: 110, originY: 0.35 }), 120);
@@ -2094,6 +2143,14 @@
     el.cardEnglish.textContent = card.en;
     el.cardPronunciation.textContent = card.pron;
     el.cardTranslation.textContent = card.pt;
+
+    // Lightweight on-demand audio warm-up for current card only (instant play on tap)
+    const normCurrent = card.en.trim().toLowerCase();
+    if (NEURAL_AUDIO_MAP[normCurrent] && navigator.onLine !== false) {
+      const preloadAudio = new Audio();
+      preloadAudio.preload = 'metadata';
+      preloadAudio.src = NEURAL_AUDIO_MAP[normCurrent].normal;
+    }
 
     if (isPracticeMode) {
       el.srsEasySub.textContent = 'Mandou bem no treino!';
@@ -2704,8 +2761,6 @@
       updateLiveHeaderPreview(el.profileName.value || state.profile.name, emoji);
     });
     el.profileName.value = state.profile.name;
-    syncPaceChipsUI();
-    applyTheme();
     resetReminderEditor('profile');
     renderRemindersList('profile');
     navigateToSubView('profile');
@@ -2769,7 +2824,6 @@
   });
 
   el.btnOpenMenu.addEventListener('click', () => {
-    updateSfxMenuUI();
     openModal(el.modalMenu);
   });
 
@@ -2804,21 +2858,31 @@
     }
   });
 
+  el.menuItemSettings.addEventListener('click', () => {
+    closeModal(el.modalMenu);
+    navigateToSubView('settings');
+  });
+
   el.menuItemFeedback.addEventListener('click', () => {
     closeModal(el.modalMenu);
     navigateToSubView('feedback');
   });
 
-  // Theme & Daily Pace Pickers (Profile + Hamburger Menu)
-  el.menuItemTheme.addEventListener('click', () => {
-    const order = ['auto', 'light', 'dark'];
-    const current = state.profile.theme || 'auto';
-    const next = order[(order.indexOf(current) + 1) % order.length];
-    state.profile.theme = next;
-    saveState();
-    applyTheme();
-    const label = next === 'dark' ? '🌙 Modo Escuro ativado' : next === 'light' ? '☀️ Modo Claro ativado' : '📱 Tema Automático (segue o celular)';
-    showToast(label, 'info');
+  // Settings View Actions (Custom Pace, Theme & SFX)
+  el.btnCloseSettings.addEventListener('click', () => navigateToSubView('mission'));
+
+  el.btnPaceMinus.addEventListener('click', () => {
+    setDailyPace((Number(state.profile.dailyNewGoal) || 2) - 1);
+  });
+
+  el.btnPacePlus.addEventListener('click', () => {
+    setDailyPace((Number(state.profile.dailyNewGoal) || 2) + 1);
+  });
+
+  document.querySelectorAll('.pace-mini-chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      setDailyPace(chip.getAttribute('data-pace'));
+    });
   });
 
   document.querySelectorAll('.theme-chip').forEach((chip) => {
@@ -2829,31 +2893,19 @@
     });
   });
 
-  document.querySelectorAll('.pace-chip[data-pace]').forEach((chip) => {
-    chip.addEventListener('click', () => {
-      const pace = parseInt(chip.getAttribute('data-pace'), 10) || 2;
-      state.profile.dailyNewGoal = pace;
-      saveState();
-      syncPaceChipsUI();
-      ensureDailyGoalUnlocked();
-      const note = pace === 2
-        ? '🌱 Ritmo recomendado (2 frases/dia) selecionado!'
-        : pace === 3
-          ? '⚡ Ritmo animado (3 frases/dia) selecionado!'
-          : '🔥 Ritmo intenso (4 frases/dia): lembre de manter as revisões em dia!';
-      showToast(note, 'info');
-    });
-  });
-
-  el.menuItemSfx.addEventListener('click', () => {
+  el.btnSettingsSfx.addEventListener('click', () => {
     unlockAudioContext();
     state.profile.sfxEnabled = !state.profile.sfxEnabled;
     saveState();
-    updateSfxMenuUI();
+    updateSfxSettingsUI();
     if (state.profile.sfxEnabled) {
       playSound('easy');
     }
     showToast(state.profile.sfxEnabled ? '🔔 Efeitos sonoros ativados' : '🔕 Efeitos sonoros silenciados', 'info');
+  });
+
+  el.btnSettingsGoProfile.addEventListener('click', () => {
+    openProfileView(false);
   });
 
   el.menuItemAdmin.addEventListener('click', () => {
@@ -2985,6 +3037,7 @@
   document.querySelectorAll('.srs-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       if (sessionQueue.length === 0) return;
+      hasAnsweredInThisSession = true;
       unlockAudioContext();
       stopAllAudio();
 

@@ -80,7 +80,6 @@ body {
     radial-gradient(circle at 88% 18%, rgba(20, 184, 166, 0.18) 0%, transparent 40%),
     radial-gradient(circle at 76% 88%, rgba(249, 115, 22, 0.15) 0%, transparent 42%),
     var(--purple-50);
-  background-attachment: fixed;
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
 }
@@ -843,9 +842,9 @@ body {
   gap: 8px;
   padding: max(12px, env(safe-area-inset-top)) 14px 10px;
   width: 100%;
-  background: rgba(245, 242, 255, 0.88);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(245, 242, 255, 0.94);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   border-bottom: 1.5px solid rgba(124, 58, 237, 0.08);
   z-index: 20;
 }
@@ -855,6 +854,7 @@ body {
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
+  contain: layout style;
   padding: 12px 14px 20px;
   display: flex;
   flex-direction: column;
@@ -1647,9 +1647,7 @@ body {
   font-size: 0.75rem;
   font-weight: 700;
   color: var(--ink-500);
-  background: rgba(245, 242, 255, 0.92);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: rgba(245, 242, 255, 0.95);
   border-top: 1.5px solid rgba(124, 58, 237, 0.08);
   z-index: 20;
 }
@@ -3105,4 +3103,125 @@ html[data-theme="dark"] .pin-recovery-box code {
 html[data-theme="dark"] .toast {
   background: #2C2452;
   border: 1px solid rgba(167, 139, 250, 0.25);
+}
+
+/* =========================================================
+   SETTINGS VIEW (CUSTOM DAILY PACE, THEME & SFX)
+========================================================= */
+.settings-block {
+  background: var(--surface-muted);
+  border: 1.5px solid var(--purple-100);
+  border-radius: 18px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.recommended-tag {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--teal-700);
+  background: var(--teal-50);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.pace-custom-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--surface);
+  border: 1.5px solid var(--purple-100);
+  border-radius: 16px;
+  padding: 10px 14px;
+}
+
+.pace-step-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: var(--purple-100);
+  color: var(--purple-700);
+  font-size: 1.35rem;
+}
+
+.pace-current-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.15;
+}
+
+.pace-current-display strong {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  color: var(--ink-900);
+}
+
+.pace-current-display span {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--ink-500);
+}
+
+.pace-presets-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.pace-mini-chip {
+  border: 1.5px solid var(--purple-200);
+  background: var(--surface);
+  color: var(--ink-700);
+  font-family: var(--font-body);
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 7px 4px;
+  border-radius: 11px;
+  cursor: pointer;
+}
+
+.pace-mini-chip.selected {
+  background: var(--purple-600);
+  border-color: var(--purple-600);
+  color: #FFFFFF;
+}
+
+.pace-feedback-box {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--teal-700);
+  background: var(--teal-50);
+  border-radius: 12px;
+  padding: 9px 11px;
+  line-height: 1.38;
+}
+
+.pace-feedback-box.pace-warn {
+  color: var(--orange-700);
+  background: var(--orange-50);
+}
+
+.settings-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.settings-toggle-sub {
+  margin: 2px 0 0;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink-500);
+}
+
+.settings-links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
