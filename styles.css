@@ -3225,3 +3225,286 @@ html[data-theme="dark"] .toast {
   flex-direction: column;
   gap: 8px;
 }
+
+/* =========================================================
+   CLICKABLE STREAK & MY JOURNEY (MINHA JORNADA)
+========================================================= */
+.streak-btn {
+  cursor: pointer;
+  font-family: var(--font-body);
+  transition: transform 0.12s ease, filter 0.14s ease;
+}
+
+.streak-btn:active {
+  transform: scale(0.93);
+}
+
+.journey-summary-card {
+  background: linear-gradient(150deg, var(--purple-50) 0%, var(--teal-50) 100%);
+  border: 2px solid var(--purple-200);
+  border-radius: 20px;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.journey-level-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.journey-rank-title {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 600;
+  color: var(--ink-900);
+}
+
+.journey-next-rank {
+  margin: 2px 0 0;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--ink-500);
+}
+
+.journey-week-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.journey-week-label {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--ink-500);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.journey-week-dots {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.week-day-cell {
+  background: var(--surface);
+  border: 1.5px solid var(--purple-100);
+  border-radius: 13px;
+  padding: 7px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.week-day-cell.is-active {
+  background: linear-gradient(135deg, #FFF7ED, #FFEDD5);
+  border-color: var(--orange-500);
+}
+
+html[data-theme="dark"] .week-day-cell.is-active {
+  background: rgba(249, 115, 22, 0.22);
+  border-color: var(--orange-500);
+}
+
+.week-day-cell.is-today {
+  box-shadow: 0 0 0 2px var(--purple-500);
+}
+
+.week-day-icon {
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.week-day-name {
+  font-size: 0.66rem;
+  font-weight: 800;
+  color: var(--ink-500);
+}
+
+.journey-mini-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.j-stat {
+  background: var(--surface);
+  border: 1.5px solid var(--purple-100);
+  border-radius: 13px;
+  padding: 8px 4px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.j-stat strong {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: var(--ink-900);
+}
+
+.j-stat span {
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--ink-500);
+}
+
+.journey-stages-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.journey-stages-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.stage-card {
+  background: var(--surface-muted);
+  border: 1.5px solid var(--purple-100);
+  border-radius: 18px;
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.stage-card.stage-done {
+  border-color: rgba(20, 184, 166, 0.45);
+}
+
+.stage-card.stage-locked {
+  opacity: 0.72;
+  border-style: dashed;
+}
+
+.stage-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.stage-title {
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--ink-900);
+}
+
+.stage-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--purple-100);
+  color: var(--purple-700);
+  white-space: nowrap;
+}
+
+.stage-badge.is-done {
+  background: var(--teal-100);
+  color: var(--teal-700);
+}
+
+.stage-badge.is-locked {
+  background: var(--orange-100);
+  color: var(--orange-700);
+}
+
+.stage-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-500);
+}
+
+/* =========================================================
+   MASTER STUDIO TABS & BATCH IMPORT
+========================================================= */
+.admin-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  background: var(--surface);
+  padding: 5px;
+  border-radius: 16px;
+  border: 1.5px solid var(--purple-100);
+}
+
+.admin-tab {
+  border: none;
+  background: transparent;
+  color: var(--ink-500);
+  font-family: var(--font-body);
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 9px 4px;
+  border-radius: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.admin-tab.active {
+  background: var(--purple-600);
+  color: #FFFFFF;
+}
+
+.admin-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.btn-inline-audio {
+  border: none;
+  background: var(--purple-100);
+  color: var(--purple-700);
+  font-family: var(--font-body);
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.batch-tools-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.batch-textarea {
+  font-size: 0.86rem;
+  line-height: 1.5;
+  resize: vertical;
+  min-height: 130px;
+  margin-bottom: 10px;
+}
+
+.batch-submit-row {
+  display: flex;
+  justify-content: center;
+}
+
+.mini-speak {
+  background: var(--purple-100);
+  color: var(--purple-700);
+}

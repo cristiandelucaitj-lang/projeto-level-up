@@ -8,8 +8,8 @@
 
   const STORAGE_KEY = 'projeto_level_up_state_v1';
   const DEFAULT_PIN = '1234';
-  const APP_VERSION = 'v2.0';
-  const TUTORIAL_VERSION = 11;
+  const APP_VERSION = 'v2.1';
+  const TUTORIAL_VERSION = 12;
   const AVATARS = ['🚀', '🦁', '🦊', '🐼', '🦄', '🎮', '⚡', '🌟', '🐯', '🦋', '🎧', '⚽'];
   const WEEKDAYS = [
     { idx: 0, short: 'D', name: 'Dom', ics: 'SU' },
@@ -24,14 +24,14 @@
 
   const TUTORIAL_WHATS_NEW = [
     {
-      icon: '⚙️',
-      title: 'Nova Tela de Configurações',
-      text: 'Agora tema, efeitos sonoros e ritmo de estudo ficam reunidos em Configurações no menu ☰.'
+      icon: '🔥',
+      title: 'Chama Clicável: Minha Jornada!',
+      text: 'Toque na chama 🔥 no topo para ver seu calendário dos últimos 7 dias, seu nível e todas as etapas das missões!'
     },
     {
-      icon: '🎯',
-      title: 'Meta Diária do Seu Jeito',
-      text: 'Personalize quantas frases novas quer estudar por dia (de 1 a 10), sempre com orientação saudável para a memória!'
+      icon: '⚡',
+      title: 'Área do Mestre Mais Fácil',
+      text: 'Agora o organizador pode cadastrar várias frases de uma só vez (em lote), testar o áudio na hora e navegar por abas.'
     }
   ];
 
@@ -93,12 +93,12 @@
     },
     {
       icon: '☰',
-      title: 'Menu, Placar e Configurações',
-      desc: 'Tudo organizado lá em cima no troféu (🏆) e no menu (☰).',
+      title: 'Jornada, Placar e Menu',
+      desc: 'Tudo organizado no topo: chama (🔥), troféu (🏆) e menu (☰).',
       items: [
+        { icon: '🔥', html: '<strong>Minha Jornada:</strong> toque na chama para ver sua semana e etapas.' },
         { icon: '🏆', html: '<strong>Placar da Família:</strong> mande seu link no WhatsApp e dispute o ranking!' },
-        { icon: '⚙️', html: '<strong>Configurações:</strong> ajuste frases por dia, tema Claro/Escuro e sons no menu <strong>☰</strong>.' },
-        { icon: '🔒', html: '<strong>Área do Mestre:</strong> PIN padrão <strong>1234</strong> (trocável e recuperável sem perder nada).' }
+        { icon: '⚙️', html: '<strong>Configurações e Mestre (☰):</strong> ajuste frases por dia, tema e cadastre frases (PIN padrão <strong>1234</strong>).' }
       ],
       tip: '✨ Quando aparecer ! no botão ❓, toque para ver as novidades!'
     }
@@ -236,6 +236,8 @@
       friends: [],
       stats: {
         streak: 0,
+        bestStreak: 0,
+        activeDates: [],
         lastActiveDate: null,
         reviewedTodayDate: getTodayISO(),
         reviewedTodayCount: 0,
@@ -281,6 +283,12 @@
       const mergedStats = { ...base.stats, ...(parsed.stats || {}) };
       if (typeof mergedStats.totalReviews !== 'number' || mergedStats.totalReviews < (mergedStats.reviewedTodayCount || 0)) {
         mergedStats.totalReviews = mergedStats.reviewedTodayCount || 0;
+      }
+      if (typeof mergedStats.bestStreak !== 'number' || mergedStats.bestStreak < (mergedStats.streak || 0)) {
+        mergedStats.bestStreak = mergedStats.streak || 0;
+      }
+      if (!Array.isArray(mergedStats.activeDates)) {
+        mergedStats.activeDates = mergedStats.lastActiveDate ? [mergedStats.lastActiveDate] : [];
       }
 
       const merged = {
@@ -477,6 +485,15 @@
         state.stats.streak = 1;
       }
       state.stats.lastActiveDate = today;
+    }
+
+    state.stats.bestStreak = Math.max(state.stats.bestStreak || 0, state.stats.streak || 0);
+    if (!Array.isArray(state.stats.activeDates)) state.stats.activeDates = [];
+    if (!state.stats.activeDates.includes(today)) {
+      state.stats.activeDates.push(today);
+      if (state.stats.activeDates.length > 45) {
+        state.stats.activeDates = state.stats.activeDates.slice(-45);
+      }
     }
 
     ensureTodayStats();
@@ -1194,6 +1211,7 @@
     viewLeaderboard: document.getElementById('view-leaderboard'),
     viewFeedback: document.getElementById('view-feedback'),
     viewSettings: document.getElementById('view-settings'),
+    viewJourney: document.getElementById('view-journey'),
     viewApp: document.getElementById('view-app'),
     appScrollBody: document.getElementById('app-scroll-body'),
     appVersionLabel: document.getElementById('app-version-label'),
@@ -1216,6 +1234,7 @@
     btnOpenProfile: document.getElementById('btn-open-profile'),
     headerAvatar: document.getElementById('header-avatar'),
     headerName: document.getElementById('header-name'),
+    btnOpenJourney: document.getElementById('btn-open-journey'),
     headerStreak: document.getElementById('header-streak'),
     btnOpenLeaderboardTop: document.getElementById('btn-open-leaderboard-top'),
     btnOpenTutorial: document.getElementById('btn-open-tutorial'),
@@ -1226,6 +1245,7 @@
     modalMenu: document.getElementById('modal-menu'),
     menuVersionLabel: document.getElementById('menu-version-label'),
     menuItemMission: document.getElementById('menu-item-mission'),
+    menuItemJourney: document.getElementById('menu-item-journey'),
     menuItemProfile: document.getElementById('menu-item-profile'),
     menuItemLeaderboard: document.getElementById('menu-item-leaderboard'),
     menuItemTutorial: document.getElementById('menu-item-tutorial'),
@@ -1242,6 +1262,20 @@
     btnSettingsSfx: document.getElementById('btn-settings-sfx'),
     settingsSfxDesc: document.getElementById('settings-sfx-desc'),
     btnSettingsGoProfile: document.getElementById('btn-settings-go-profile'),
+
+    // Journey Sub-View
+    btnCloseJourney: document.getElementById('btn-close-journey'),
+    journeyRankTitle: document.getElementById('journey-rank-title'),
+    journeyNextRank: document.getElementById('journey-next-rank'),
+    journeyXp: document.getElementById('journey-xp'),
+    journeyXpBar: document.getElementById('journey-xp-bar'),
+    journeyWeekDots: document.getElementById('journey-week-dots'),
+    journeyStreak: document.getElementById('journey-streak'),
+    journeyBestStreak: document.getElementById('journey-best-streak'),
+    journeyTotalReviews: document.getElementById('journey-total-reviews'),
+    journeyMastered: document.getElementById('journey-mastered'),
+    journeyStagesProgress: document.getElementById('journey-stages-progress'),
+    journeyStagesList: document.getElementById('journey-stages-list'),
 
     // Leaderboard Sub-View
     btnCloseLeaderboard: document.getElementById('btn-close-leaderboard'),
@@ -1335,6 +1369,19 @@
     adminDefaultPinAlert: document.getElementById('admin-default-pin-alert'),
     btnBannerChangePin: document.getElementById('btn-banner-change-pin'),
     btnChangePin: document.getElementById('btn-change-pin'),
+    adminTabCount: document.getElementById('admin-tab-count'),
+    adminPaneAdd: document.getElementById('admin-pane-add'),
+    adminPaneBatch: document.getElementById('admin-pane-batch'),
+    adminPaneList: document.getElementById('admin-pane-list'),
+    adminPaneShare: document.getElementById('admin-pane-share'),
+    btnTestPhraseAudio: document.getElementById('btn-test-phrase-audio'),
+    phraseDayHint: document.getElementById('phrase-day-hint'),
+    adminQuickDays: document.getElementById('admin-quick-days'),
+    btnBatchExample: document.getElementById('btn-batch-example'),
+    batchPreviewCount: document.getElementById('batch-preview-count'),
+    batchInput: document.getElementById('batch-input'),
+    btnBatchImport: document.getElementById('btn-batch-import'),
+    btnExportBatch: document.getElementById('btn-export-batch'),
     btnShareWhatsapp: document.getElementById('btn-share-whatsapp'),
     btnCopyLink: document.getElementById('btn-copy-link'),
     adminCurrentDay: document.getElementById('admin-current-day'),
@@ -1386,7 +1433,8 @@
   let sessionQueue = [];
   let isPracticeMode = false;
   let hasAnsweredInThisSession = false;
-  let activeSubView = 'mission'; // 'mission' | 'profile' | 'leaderboard' | 'feedback' | 'settings'
+  let activeSubView = 'mission'; // 'mission' | 'profile' | 'leaderboard' | 'feedback' | 'settings' | 'journey'
+  let activeAdminTab = 'add'; // 'add' | 'batch' | 'list' | 'share'
   let selectedFeedbackCategory = 'Nova ideia ✨';
   let practiceCompletedCount = 0;
   let practiceTotalCount = 0;
@@ -1842,6 +1890,124 @@
     }
   }
 
+  function getNextRankInfo(xp) {
+    const tiers = [
+      { min: 0, next: 50, name: 'Explorador 🚀' },
+      { min: 50, next: 150, name: 'Fera do Inglês 🔥' },
+      { min: 150, next: 350, name: 'Mestre das Frases ⚡' },
+      { min: 350, next: 700, name: 'Lenda do Level Up 👑' }
+    ];
+    for (const t of tiers) {
+      if (xp < t.next) {
+        const pct = Math.max(0, Math.min(100, Math.round(((xp - t.min) / (t.next - t.min)) * 100)));
+        return { pct, text: `Faltam ${t.next - xp} XP para ${t.name}` };
+      }
+    }
+    return { pct: 100, text: 'Nível máximo alcançado! Você é Lenda 👑' };
+  }
+
+  function renderJourneyView() {
+    const xp = computeMyXP();
+    const nextInfo = getNextRankInfo(xp);
+
+    el.journeyRankTitle.textContent = getRankTitle(xp);
+    el.journeyNextRank.textContent = nextInfo.text;
+    el.journeyXp.textContent = String(xp);
+    el.journeyXpBar.style.width = `${nextInfo.pct}%`;
+
+    el.journeyStreak.textContent = String(state.stats.streak || 0);
+    el.journeyBestStreak.textContent = String(Math.max(state.stats.bestStreak || 0, state.stats.streak || 0));
+    el.journeyTotalReviews.textContent = String(state.stats.totalReviews || 0);
+    el.journeyMastered.textContent = String(getMasteredCount());
+
+    // Render last 7 calendar days
+    const today = getTodayISO();
+    const activeSet = new Set(state.stats.activeDates || []);
+    if (state.stats.lastActiveDate) activeSet.add(state.stats.lastActiveDate);
+
+    el.journeyWeekDots.innerHTML = '';
+    for (let offset = -6; offset <= 0; offset++) {
+      const iso = addDaysISO(today, offset);
+      const { y, m, d } = parseISOParts(iso);
+      const dayOfWeek = new Date(y, m - 1, d).getDay();
+      const isActive = activeSet.has(iso);
+      const isToday = offset === 0;
+
+      const cell = document.createElement('div');
+      cell.className = `week-day-cell${isActive ? ' is-active' : ''}${isToday ? ' is-today' : ''}`;
+      cell.innerHTML = `
+        <span class="week-day-icon" aria-hidden="true">${isActive ? '🔥' : '•'}</span>
+        <span class="week-day-name">${WEEKDAYS[dayOfWeek].name}</span>
+      `;
+      el.journeyWeekDots.appendChild(cell);
+    }
+
+    // Group cards by Day into anti-spoiler Stage Cards
+    const daysMap = new Map();
+    state.cards.forEach((card) => {
+      if (!daysMap.has(card.day)) daysMap.set(card.day, []);
+      daysMap.get(card.day).push(card);
+    });
+
+    const sortedDays = [...daysMap.keys()].sort((a, b) => a - b);
+    const unlockedTotal = state.cards.filter(isCardUnlocked).length;
+    el.journeyStagesProgress.textContent = `${unlockedTotal} de ${state.cards.length} frases liberadas`;
+
+    el.journeyStagesList.innerHTML = '';
+    sortedDays.forEach((dayNum) => {
+      const dayCards = daysMap.get(dayNum);
+      const unlockedDayCards = dayCards.filter(isCardUnlocked);
+      const isLocked = unlockedDayCards.length === 0;
+
+      const cardEl = document.createElement('div');
+      if (isLocked) {
+        cardEl.className = 'stage-card stage-locked';
+        cardEl.innerHTML = `
+          <div class="stage-top">
+            <span class="stage-title">🔒 Etapa Dia ${dayNum}</span>
+            <span class="stage-badge is-locked">Surpresa bloqueada</span>
+          </div>
+          <div class="stage-meta">
+            <span>${dayCards.length} ${dayCards.length === 1 ? 'frase guardada' : 'frases guardadas'}</span>
+            <span>Volte nos próximos dias ✨</span>
+          </div>
+        `;
+      } else {
+        const practiced = unlockedDayCards.filter((c) => state.progress[c.id] && state.progress[c.id].lastReviewedDate).length;
+        const mastered = unlockedDayCards.filter((c) => state.progress[c.id] && state.progress[c.id].mastered).length;
+        const allDone = practiced === dayCards.length;
+        const allMastered = mastered === dayCards.length;
+
+        const badgeText = allMastered ? 'Dominado ⭐' : allDone ? 'Concluído ✅' : 'Em andamento 🎯';
+        cardEl.className = `stage-card${allDone ? ' stage-done' : ''}`;
+        cardEl.innerHTML = `
+          <div class="stage-top">
+            <span class="stage-title">🚀 Etapa Dia ${dayNum}</span>
+            <span class="stage-badge${allDone ? ' is-done' : ''}">${badgeText}</span>
+          </div>
+          <div class="stage-meta">
+            <span>${practiced}/${dayCards.length} praticadas • ⭐ ${mastered} dom.</span>
+            <button type="button" class="btn-link-sm stage-practice-btn">🔁 Praticar</button>
+          </div>
+        `;
+        cardEl.querySelector('.stage-practice-btn').addEventListener('click', () => {
+          startRepeatSpecificDay(dayNum, unlockedDayCards.map((c) => c.id));
+        });
+      }
+      el.journeyStagesList.appendChild(cardEl);
+    });
+  }
+
+  function startRepeatSpecificDay(dayNum, cardIds) {
+    if (!cardIds || cardIds.length === 0) return;
+    isPracticeMode = true;
+    sessionQueue = [...cardIds];
+    practiceCompletedCount = 0;
+    practiceTotalCount = cardIds.length;
+    navigateToSubView('mission');
+    showToast(`🔁 Treino extra do Dia ${dayNum} iniciado!`, 'info');
+  }
+
   function renderView() {
     if (el.appVersionLabel) el.appVersionLabel.textContent = APP_VERSION;
     if (el.menuVersionLabel) el.menuVersionLabel.textContent = APP_VERSION;
@@ -1853,6 +2019,7 @@
     el.viewLeaderboard.classList.add('hidden');
     el.viewFeedback.classList.add('hidden');
     el.viewSettings.classList.add('hidden');
+    el.viewJourney.classList.add('hidden');
 
     if (activeSubView === 'feedback') {
       el.viewFeedback.classList.remove('hidden');
@@ -1901,6 +2068,13 @@
       el.viewLeaderboard.classList.remove('hidden');
       renderHeaderAndStrip();
       renderLeaderboardView();
+      return;
+    }
+
+    if (activeSubView === 'journey') {
+      el.viewJourney.classList.remove('hidden');
+      renderHeaderAndStrip();
+      renderJourneyView();
       return;
     }
 
@@ -2517,10 +2691,102 @@
   });
 
   /* =========================================================
-     MASTER ADMIN MODAL (CRUD, DAY CONTROL, WHATSAPP SHARE)
+     MASTER ADMIN STUDIO (TABS, BATCH IMPORT, QUICK DAYS, SHARE)
   ========================================================= */
+  function switchAdminTab(tabName) {
+    activeAdminTab = tabName;
+    document.querySelectorAll('.admin-tab').forEach((btn) => {
+      const isAct = btn.getAttribute('data-admin-tab') === tabName;
+      btn.classList.toggle('active', isAct);
+      btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
+    });
+    el.adminPaneAdd.classList.toggle('hidden', tabName !== 'add');
+    el.adminPaneBatch.classList.toggle('hidden', tabName !== 'batch');
+    el.adminPaneList.classList.toggle('hidden', tabName !== 'list');
+    el.adminPaneShare.classList.toggle('hidden', tabName !== 'share');
+  }
+
+  function getSuggestedNextDay() {
+    if (state.cards.length === 0) return 1;
+    const maxDay = state.cards.reduce((max, c) => Math.max(max, c.day), 1);
+    const countOnMax = state.cards.filter((c) => c.day === maxDay).length;
+    return countOnMax >= 2 ? maxDay + 1 : maxDay;
+  }
+
+  function updatePhraseDayHint() {
+    if (!el.phraseDayHint) return;
+    const chosenDay = Math.max(1, parseInt(el.phraseDay.value, 10) || 1);
+    const count = state.cards.filter((c) => c.day === chosenDay).length;
+    el.phraseDayHint.textContent = `Dia ${chosenDay}: ${count} ${count === 1 ? 'frase' : 'frases'} (ideal: 2)`;
+  }
+
+  function renderQuickDayChips() {
+    if (!el.adminQuickDays) return;
+    const maxDay = state.cards.reduce((max, c) => Math.max(max, c.day), 1);
+    const currentVal = Math.max(1, parseInt(el.phraseDay.value, 10) || 1);
+    const daysToShow = [];
+    for (let d = Math.max(1, maxDay - 2); d <= maxDay + 1; d++) {
+      daysToShow.push(d);
+    }
+
+    el.adminQuickDays.innerHTML = '';
+    daysToShow.forEach((d) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = `filter-pill${currentVal === d ? ' active' : ''}`;
+      chip.textContent = d > maxDay ? `+ Dia ${d}` : `Dia ${d}`;
+      chip.addEventListener('click', () => {
+        el.phraseDay.value = String(d);
+        renderQuickDayChips();
+        updatePhraseDayHint();
+      });
+      el.adminQuickDays.appendChild(chip);
+    });
+  }
+
+  function parseBatchLines(rawText) {
+    const lines = String(rawText || '')
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean);
+
+    let autoDay = getSuggestedNextDay();
+    let countInAutoDay = state.cards.filter((c) => c.day === autoDay).length;
+    const parsed = [];
+
+    lines.forEach((line) => {
+      const parts = line.split('|').map((p) => p.trim());
+      if (parts.length < 3) return;
+      const en = parts[0];
+      const pron = parts[1];
+      const pt = parts[2];
+      if (!en || !pt) return;
+
+      let day = parseInt(parts[3], 10);
+      if (!day || day < 1) {
+        if (countInAutoDay >= 2) {
+          autoDay += 1;
+          countInAutoDay = 0;
+        }
+        day = autoDay;
+        countInAutoDay += 1;
+      }
+
+      parsed.push({
+        id: generateId(),
+        en,
+        pron: pron || '-',
+        pt,
+        day: Math.min(365, day)
+      });
+    });
+
+    return parsed;
+  }
+
   function openAdminModal() {
     resetPhraseForm();
+    switchAdminTab('add');
     renderAdminPanel();
     openModal(el.modalAdmin);
   }
@@ -2530,11 +2796,12 @@
     el.phraseEn.value = '';
     el.phrasePron.value = '';
     el.phrasePt.value = '';
-    const maxDay = state.cards.reduce((max, c) => Math.max(max, c.day), 1);
-    el.phraseDay.value = String(maxDay);
+    el.phraseDay.value = String(getSuggestedNextDay());
     el.phraseFormTitle.textContent = '➕ Adicionar Nova Frase';
-    el.btnSavePhrase.textContent = 'Adicionar Frase';
+    el.btnSavePhrase.textContent = 'Salvar Frase';
     el.btnCancelEdit.classList.add('hidden');
+    renderQuickDayChips();
+    updatePhraseDayHint();
   }
 
   function renderAdminPanel() {
@@ -2546,6 +2813,9 @@
     el.btnDayPrev.disabled = currentDay <= 1;
 
     el.adminPhraseCount.textContent = String(state.cards.length);
+    if (el.adminTabCount) el.adminTabCount.textContent = String(state.cards.length);
+    renderQuickDayChips();
+    updatePhraseDayHint();
 
     // Day filters
     const uniqueDays = [...new Set(state.cards.map((c) => c.day))].sort((a, b) => a - b);
@@ -2605,6 +2875,7 @@
           <span><strong>Tradução:</strong> <span class="meta-pt"></span></span>
         </div>
         <div class="phrase-item-actions">
+          <button type="button" class="mini-action-btn mini-speak">🔊 Ouvir</button>
           <button type="button" class="mini-action-btn mini-edit">✏️ Editar</button>
           <button type="button" class="mini-action-btn mini-delete">🗑️ Excluir</button>
         </div>
@@ -2613,6 +2884,10 @@
       item.querySelector('.phrase-item-en').textContent = card.en;
       item.querySelector('.meta-pron').textContent = card.pron;
       item.querySelector('.meta-pt').textContent = card.pt;
+
+      item.querySelector('.mini-speak').addEventListener('click', () => {
+        speakPhrase(card.en, 1.0, null);
+      });
 
       item.querySelector('.mini-edit').addEventListener('click', () => {
         el.phraseEditId.value = card.id;
@@ -2623,8 +2898,10 @@
         el.phraseFormTitle.textContent = '✏️ Editar Frase';
         el.btnSavePhrase.textContent = 'Salvar Alterações';
         el.btnCancelEdit.classList.remove('hidden');
+        switchAdminTab('add');
+        renderQuickDayChips();
+        updatePhraseDayHint();
         el.phraseEn.focus();
-        el.phraseForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
       });
 
       item.querySelector('.mini-delete').addEventListener('click', () => {
@@ -2809,7 +3086,22 @@
     showToast('Perfil e lembretes atualizados! ✨', 'success');
   });
 
-  // Top Bar: Leaderboard & Hamburger Menu
+  // Top Bar: Journey (🔥), Leaderboard (🏆) & Hamburger Menu (☰)
+  el.btnOpenJourney.addEventListener('click', () => {
+    if (!state.profile.name) {
+      el.onboardingName.focus();
+      showToast('Digite seu nome abaixo para começar sua jornada! 🔥', 'info');
+      return;
+    }
+    if (activeSubView === 'journey') {
+      navigateToSubView('mission');
+    } else {
+      navigateToSubView('journey');
+    }
+  });
+
+  el.btnCloseJourney.addEventListener('click', () => navigateToSubView('mission'));
+
   el.btnOpenLeaderboardTop.addEventListener('click', () => {
     if (!state.profile.name) {
       el.onboardingName.focus();
@@ -2831,6 +3123,16 @@
   el.menuItemMission.addEventListener('click', () => {
     closeModal(el.modalMenu);
     navigateToSubView('mission');
+  });
+
+  el.menuItemJourney.addEventListener('click', () => {
+    closeModal(el.modalMenu);
+    if (!state.profile.name) {
+      el.onboardingName.focus();
+      showToast('Digite seu nome abaixo para começar sua jornada! 🔥', 'info');
+      return;
+    }
+    navigateToSubView('journey');
   });
 
   el.menuItemProfile.addEventListener('click', () => {
@@ -3058,6 +3360,76 @@
         renderMissionArea();
       }, 210);
     });
+  });
+
+  // Admin: Tabs, Test Audio, Quick Days, Batch Import & Backup
+  document.querySelectorAll('.admin-tab').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      switchAdminTab(btn.getAttribute('data-admin-tab'));
+    });
+  });
+
+  el.btnTestPhraseAudio.addEventListener('click', () => {
+    const text = el.phraseEn.value.trim();
+    if (!text) {
+      el.phraseEn.focus();
+      showToast('Digite uma frase em inglês para testar o áudio! 🔊', 'warn');
+      return;
+    }
+    speakPhrase(text, 1.0, null);
+  });
+
+  el.phraseDay.addEventListener('input', () => {
+    renderQuickDayChips();
+    updatePhraseDayHint();
+  });
+
+  el.btnBatchExample.addEventListener('click', () => {
+    const nextD = getSuggestedNextDay();
+    el.batchInput.value =
+      `Good morning, family! | Gúd mór-nin, fé-mi-li | Bom dia, família! | ${nextD}\n` +
+      `Let's learn together! | Léts lârn tu-gué-der | Vamos aprender juntos! | ${nextD}`;
+    const parsed = parseBatchLines(el.batchInput.value);
+    el.batchPreviewCount.textContent = `${parsed.length} linhas prontas`;
+  });
+
+  el.batchInput.addEventListener('input', () => {
+    const parsed = parseBatchLines(el.batchInput.value);
+    el.batchPreviewCount.textContent = `${parsed.length} ${parsed.length === 1 ? 'linha pronta' : 'linhas prontas'}`;
+  });
+
+  el.btnBatchImport.addEventListener('click', () => {
+    const parsed = parseBatchLines(el.batchInput.value);
+    if (parsed.length === 0) {
+      el.batchInput.focus();
+      showToast('Cole pelo menos 1 linha no formato: Inglês | Pronúncia | Tradução', 'warn');
+      return;
+    }
+    state.cards.push(...parsed);
+    saveState();
+    el.batchInput.value = '';
+    el.batchPreviewCount.textContent = '0 linhas prontas';
+    renderAdminPanel();
+    renderView();
+    switchAdminTab('list');
+    showToast(`⚡ ${parsed.length} ${parsed.length === 1 ? 'frase adicionada' : 'frases adicionadas'} com sucesso!`, 'success');
+  });
+
+  el.btnExportBatch.addEventListener('click', async () => {
+    const text = [...state.cards]
+      .sort((a, b) => a.day - b.day)
+      .map((c) => `${c.en} | ${c.pron} | ${c.pt} | ${c.day}`)
+      .join('\n');
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        showToast('📋 Todas as frases copiadas em formato de texto!', 'success');
+      } else {
+        throw new Error('Clipboard unavailable');
+      }
+    } catch {
+      window.prompt('Copie suas frases abaixo:', text);
+    }
   });
 
   // Admin: Change PIN

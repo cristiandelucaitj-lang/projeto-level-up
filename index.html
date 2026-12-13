@@ -38,10 +38,16 @@
         </button>
 
         <div class="topbar-actions">
-          <div class="stat-pill streak-pill" title="Dias seguidos de missão">
+          <button
+            type="button"
+            id="btn-open-journey"
+            class="stat-pill streak-pill streak-btn"
+            aria-label="Abrir Minha Jornada e evolução das missões"
+            title="Minha Jornada e evolução"
+          >
             <span aria-hidden="true">🔥</span>
             <span id="header-streak">0</span>
-          </div>
+          </button>
 
           <button
             type="button"
@@ -590,11 +596,76 @@
             </div>
           </div>
         </section>
+
+        <!-- =========================================================
+             SUB-TELA 7: MINHA JORNADA (BOTÃO 🔥 DO CABEÇALHO)
+        ========================================================== -->
+        <section id="view-journey" class="profile-view hidden" aria-label="Minha Jornada e evolução">
+          <div class="profile-view-card">
+            <div class="profile-view-head">
+              <div>
+                <h2 class="profile-view-title">🔥 Minha Jornada</h2>
+                <p class="profile-view-sub">Acompanhe sua constância e a evolução das etapas</p>
+              </div>
+              <button type="button" id="btn-close-journey" class="btn btn-ghost btn-sm">← Voltar</button>
+            </div>
+
+            <!-- Semana Visual + XP -->
+            <div class="journey-summary-card">
+              <div class="journey-level-row">
+                <div>
+                  <span id="journey-rank-title" class="journey-rank-title">Iniciante 🌱</span>
+                  <p id="journey-next-rank" class="journey-next-rank">Faltam 50 XP para Explorador 🚀</p>
+                </div>
+                <div class="lb-my-xp">
+                  <strong id="journey-xp">0</strong>
+                  <span>XP</span>
+                </div>
+              </div>
+              <div class="progress-track">
+                <div id="journey-xp-bar" class="progress-fill" style="width: 0%"></div>
+              </div>
+
+              <div class="journey-week-wrap">
+                <span class="journey-week-label">Últimos 7 dias</span>
+                <div id="journey-week-dots" class="journey-week-dots"></div>
+              </div>
+
+              <div class="journey-mini-stats">
+                <div class="j-stat">
+                  <strong id="journey-streak">0</strong>
+                  <span>🔥 Atual</span>
+                </div>
+                <div class="j-stat">
+                  <strong id="journey-best-streak">0</strong>
+                  <span>🏆 Recorde</span>
+                </div>
+                <div class="j-stat">
+                  <strong id="journey-total-reviews">0</strong>
+                  <span>✅ Revisões</span>
+                </div>
+                <div class="j-stat">
+                  <strong id="journey-mastered">0</strong>
+                  <span>⭐ Dominadas</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Etapas por Dia (Anti-Spoiler) -->
+            <div class="journey-stages-section">
+              <div class="field-label-row">
+                <span class="field-label">🗺️ Etapas da Missão</span>
+                <span id="journey-stages-progress" class="avatar-scroll-hint">0 de 0 liberadas</span>
+              </div>
+              <div id="journey-stages-list" class="journey-stages-list"></div>
+            </div>
+          </div>
+        </section>
       </div>
 
       <!-- Fixed Footer -->
       <footer class="app-footer">
-        <span>Projeto Level Up <strong id="app-version-label">v2.0</strong> • 100% Local &amp; Privado 🛡️</span>
+        <span>Projeto Level Up <strong id="app-version-label">v2.1</strong> • 100% Local &amp; Privado 🛡️</span>
       </footer>
     </div>
   </div>
@@ -621,6 +692,14 @@
           <span class="drawer-item-text">
             <strong>Missão de Hoje</strong>
             <small>Voltar aos cartões de estudo</small>
+          </span>
+        </button>
+
+        <button type="button" id="menu-item-journey" class="drawer-item">
+          <span class="drawer-item-icon" aria-hidden="true">🔥</span>
+          <span class="drawer-item-text">
+            <strong>Minha Jornada</strong>
+            <small>Calendário da semana e etapas</small>
           </span>
         </button>
 
@@ -773,83 +852,141 @@
           </div>
         </section>
 
-        <!-- Share on WhatsApp Card -->
-        <section class="admin-card share-card">
-          <div class="admin-card-title">📲 Enviar Missão para a Família</div>
-          <p class="admin-card-desc">
-            Gera um link com todas as frases atuais. Ao abrir, cada familiar recebe as novidades sem perder o próprio progresso!
-          </p>
-          <div class="share-actions">
-            <button type="button" id="btn-share-whatsapp" class="btn btn-whatsapp btn-block">
-              Compartilhar Missão no WhatsApp 💬
-            </button>
-            <button type="button" id="btn-copy-link" class="btn btn-outline-teal btn-sm btn-block">
-              🔗 Copiar Link da Missão
-            </button>
-          </div>
-        </section>
+        <!-- Abas Organizadas da Área do Mestre -->
+        <div class="admin-tabs" role="tablist" aria-label="Abas da Área do Mestre">
+          <button type="button" class="admin-tab active" data-admin-tab="add" role="tab" aria-selected="true">➕ Nova</button>
+          <button type="button" class="admin-tab" data-admin-tab="batch" role="tab" aria-selected="false">⚡ Em Lote</button>
+          <button type="button" class="admin-tab" data-admin-tab="list" role="tab" aria-selected="false">📚 Frases (<span id="admin-tab-count">0</span>)</button>
+          <button type="button" class="admin-tab" data-admin-tab="share" role="tab" aria-selected="false">📲 Enviar</button>
+        </div>
 
-        <!-- Mission Day Control -->
-        <section class="admin-card day-control-card">
-          <div class="day-control-row">
-            <div>
-              <div class="admin-card-title">📅 Controle do Dia da Missão</div>
-              <p class="admin-card-desc">
-                Hoje está liberado até o <strong id="admin-current-day">Dia 1</strong> (início: <span id="admin-start-date"></span>).
-              </p>
-            </div>
-            <div class="day-stepper">
-              <button type="button" id="btn-day-prev" class="stepper-btn" aria-label="Voltar um dia">−</button>
-              <span id="admin-day-number" class="stepper-val">1</span>
-              <button type="button" id="btn-day-next" class="stepper-btn" aria-label="Avançar um dia">+</button>
-            </div>
-          </div>
-        </section>
-
-        <!-- Add / Edit Phrase Form -->
-        <section class="admin-card">
-          <div class="admin-card-title" id="phrase-form-title">➕ Adicionar Nova Frase</div>
-          <form id="phrase-form" class="phrase-form">
-            <input type="hidden" id="phrase-edit-id" value="" />
-            <div class="field-group">
-              <label for="phrase-en" class="field-label">Frase em Inglês</label>
-              <input id="phrase-en" type="text" class="text-input" placeholder='Ex: "Underneath the bridge."' required />
-            </div>
-            <div class="field-group">
-              <label for="phrase-pron" class="field-label">Pronúncia Escrita (como se fala)</label>
-              <input id="phrase-pron" type="text" class="text-input" placeholder='Ex: "Ânder-níf dê brídj"' required />
-            </div>
-            <div class="field-group">
-              <label for="phrase-pt" class="field-label">Tradução em Português</label>
-              <input id="phrase-pt" type="text" class="text-input" placeholder='Ex: "Debaixo da ponte."' required />
-            </div>
-            <div class="field-row">
-              <div class="field-group field-day">
-                <label for="phrase-day" class="field-label">Dia da Missão</label>
-                <input id="phrase-day" type="number" min="1" max="365" value="1" class="text-input" required />
+        <!-- ABA 1: ADICIONAR / EDITAR FRASE INDIVIDUAL -->
+        <div id="admin-pane-add" class="admin-pane">
+          <section class="admin-card">
+            <div class="admin-card-title" id="phrase-form-title">➕ Adicionar Nova Frase</div>
+            <form id="phrase-form" class="phrase-form">
+              <input type="hidden" id="phrase-edit-id" value="" />
+              <div class="field-group">
+                <div class="field-label-row">
+                  <label for="phrase-en" class="field-label">Frase em Inglês</label>
+                  <button type="button" id="btn-test-phrase-audio" class="btn-inline-audio">🔊 Ouvir teste</button>
+                </div>
+                <input id="phrase-en" type="text" class="text-input" placeholder='Ex: "Underneath the bridge."' required />
               </div>
-              <div class="phrase-form-btns">
-                <button type="button" id="btn-cancel-edit" class="btn btn-ghost hidden">Cancelar</button>
-                <button type="submit" id="btn-save-phrase" class="btn btn-primary">Adicionar Frase</button>
+              <div class="field-group">
+                <label for="phrase-pron" class="field-label">Pronúncia Escrita (como se fala)</label>
+                <input id="phrase-pron" type="text" class="text-input" placeholder='Ex: "Ânder-níf dê brídj"' required />
+              </div>
+              <div class="field-group">
+                <label for="phrase-pt" class="field-label">Tradução em Português</label>
+                <input id="phrase-pt" type="text" class="text-input" placeholder='Ex: "Debaixo da ponte."' required />
+              </div>
+              <div class="field-group">
+                <div class="field-label-row">
+                  <label for="phrase-day" class="field-label">Dia da Missão</label>
+                  <span id="phrase-day-hint" class="avatar-scroll-hint"></span>
+                </div>
+                <div id="admin-quick-days" class="day-filters"></div>
+                <div class="field-row">
+                  <div class="field-group field-day">
+                    <input id="phrase-day" type="number" min="1" max="365" value="1" class="text-input" required />
+                  </div>
+                  <div class="phrase-form-btns">
+                    <button type="button" id="btn-cancel-edit" class="btn btn-ghost hidden">Cancelar</button>
+                    <button type="submit" id="btn-save-phrase" class="btn btn-primary">Salvar Frase</button>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </section>
+        </div>
+
+        <!-- ABA 2: IMPORTAÇÃO RÁPIDA EM LOTE -->
+        <div id="admin-pane-batch" class="admin-pane hidden">
+          <section class="admin-card">
+            <div class="admin-card-title">⚡ Cadastrar Várias Frases de Uma Vez</div>
+            <p class="admin-card-desc">
+              Cole uma frase por linha separando por <code>|</code> (barra vertical):<br />
+              <code>Inglês | Pronúncia | Tradução | Dia</code><br />
+              Se não colocar o Dia no final, o app distribui automaticamente <strong>2 frases por dia</strong> a partir do próximo dia livre!
+            </p>
+            <div class="batch-tools-row">
+              <button type="button" id="btn-batch-example" class="btn btn-ghost btn-sm">📋 Ver exemplo</button>
+              <span id="batch-preview-count" class="avatar-scroll-hint">0 linhas prontas</span>
+            </div>
+            <textarea
+              id="batch-input"
+              class="text-input batch-textarea"
+              rows="6"
+              placeholder="Good morning! | Gúd mór-nin | Bom dia!&#10;How are you today? | Ráu ár iú tu-dêi | Como você está hoje?"
+            ></textarea>
+            <div class="batch-submit-row">
+              <button type="button" id="btn-batch-import" class="btn btn-primary btn-block">
+                ⚡ Adicionar Todas as Frases
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <!-- ABA 3: LISTA DE FRASES + CONTROLE DO DIA -->
+        <div id="admin-pane-list" class="admin-pane hidden">
+          <section class="admin-card day-control-card">
+            <div class="day-control-row">
+              <div>
+                <div class="admin-card-title">📅 Controle do Dia da Missão</div>
+                <p class="admin-card-desc">
+                  Hoje está liberado até o <strong id="admin-current-day">Dia 1</strong> (início: <span id="admin-start-date"></span>).
+                </p>
+              </div>
+              <div class="day-stepper">
+                <button type="button" id="btn-day-prev" class="stepper-btn" aria-label="Voltar um dia">−</button>
+                <span id="admin-day-number" class="stepper-val">1</span>
+                <button type="button" id="btn-day-next" class="stepper-btn" aria-label="Avançar um dia">+</button>
               </div>
             </div>
-          </form>
-        </section>
+          </section>
 
-        <!-- Phrase List -->
-        <section class="admin-card">
-          <div class="list-header">
-            <div class="admin-card-title">📚 Frases Cadastradas (<span id="admin-phrase-count">0</span>)</div>
-            <div id="admin-day-filters" class="day-filters"></div>
+          <section class="admin-card">
+            <div class="list-header">
+              <div class="admin-card-title">📚 Frases Cadastradas (<span id="admin-phrase-count">0</span>)</div>
+              <div id="admin-day-filters" class="day-filters"></div>
+            </div>
+            <div id="admin-phrase-list" class="admin-phrase-list"></div>
+          </section>
+        </div>
+
+        <!-- ABA 4: COMPARTILHAR NO WHATSAPP & BACKUP -->
+        <div id="admin-pane-share" class="admin-pane hidden">
+          <section class="admin-card share-card">
+            <div class="admin-card-title">📲 Enviar Missão para a Família</div>
+            <p class="admin-card-desc">
+              Gera um link com todas as frases atuais. Ao abrir, cada familiar recebe as novidades sem perder o próprio progresso!
+            </p>
+            <div class="share-actions">
+              <button type="button" id="btn-share-whatsapp" class="btn btn-whatsapp btn-block">
+                Compartilhar Missão no WhatsApp 💬
+              </button>
+              <button type="button" id="btn-copy-link" class="btn btn-outline-teal btn-sm btn-block">
+                🔗 Copiar Link da Missão
+              </button>
+            </div>
+          </section>
+
+          <section class="admin-card">
+            <div class="admin-card-title">💾 Backup em Texto das Frases</div>
+            <p class="admin-card-desc">
+              Copie todas as suas frases no formato de importação em lote para guardar no bloco de notas ou editar no computador.
+            </p>
+            <button type="button" id="btn-export-batch" class="btn btn-ghost btn-sm btn-block">
+              📋 Copiar Todas as Frases em Texto
+            </button>
+          </section>
+
+          <div class="admin-footer-tools">
+            <button type="button" id="btn-reset-mission" class="btn btn-danger-ghost btn-sm">
+              🔄 Restaurar Frases Padrão (Missão 1)
+            </button>
           </div>
-          <div id="admin-phrase-list" class="admin-phrase-list"></div>
-        </section>
-
-        <!-- Reset Default Mission -->
-        <div class="admin-footer-tools">
-          <button type="button" id="btn-reset-mission" class="btn btn-danger-ghost btn-sm">
-            🔄 Restaurar Frases Padrão (Missão 1)
-          </button>
         </div>
       </div>
     </div>

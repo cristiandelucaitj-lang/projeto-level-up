@@ -40,13 +40,18 @@ https://cristiandelucaitj-lang.github.io/projeto-level-up/
 4. **Área do Mestre (`🔒`) protegida por PIN:**
    - PIN padrão inicial: `1234`, com aviso interno incentivando a troca caso desejem evitar spoilers das crianças.
    - Recuperação segura de PIN ("Esqueceu o PIN?") com confirmação para adultos (palavra `MESTRE` + multiplicação) que redefine para `1234` sem apagar progresso ou frases.
-   - CRUD completo de frases (Inglês, Pronúncia Escrita, Tradução e Dia da Missão), controle do dia atual e botão **Compartilhar Missão no WhatsApp 💬** com importação automática via URL preservando o progresso individual de cada familiar.
+   - **Área do Mestre turbinada em 4 abas:**
+     - **Nova:** cadastro individual com botão `🔊 Ouvir teste`, chips de dias rápidos e contador de frases por dia.
+     - **Em Lote (`⚡`):** cole várias frases no formato `Inglês | Pronúncia | Tradução | Dia` (com distribuição automática de 2 frases/dia se omitir o dia).
+     - **Frases:** lista filtrável por dia com `🔊 Ouvir`, `✏️ Editar`, `🗑️ Excluir` e controle do dia atual.
+     - **Enviar:** compartilhamento no WhatsApp, cópia do link e backup em texto de todas as frases.
 5. **Novidades Estilo Stories (1 por vez) e Tutorial Enxuto (`❓` + alerta `!`):**
    - Controlado por `TUTORIAL_VERSION` e `TUTORIAL_WHATS_NEW` em `app.js`.
    - Quando há novidades, o alerta `!` aparece no botão `❓`. Ao tocar, exibe **1 novidade por vez** (estilo Stories com barrinhas de progresso e leitura rápida) e link discreto **"Ver guia completo do app"** abaixo.
    - Dicas educativas usam revelação progressiva (acordeão expansível) e textos curtos escaneáveis.
-6. **Tema Visual (Claro, Escuro e Automático), Menu Sanduíche (`☰`), Placar (`🏆`) e Sugerir Melhoria (`💡`):**
-   - **Modo Escuro nativo (`[data-theme="dark"]` + `color-scheme`):** evita inversões estranhas do navegador do celular e permite escolher **Automático**, **Claro** ou **Escuro** no menu `☰` e no Perfil.
+6. **Minha Jornada (`🔥`), Tema Visual, Menu Sanduíche (`☰`), Placar (`🏆`) e Sugerir Melhoria (`💡`):**
+   - **Minha Jornada (`🔥` clicável no cabeçalho):** exibe barra de XP e patente, calendário visual dos últimos 7 dias, sequência atual/recorde e cartões de etapas por dia (anti-spoiler para dias futuros e botão `🔁 Praticar` para dias liberados).
+   - **Modo Escuro nativo (`[data-theme="dark"]` + `color-scheme`):** evita inversões estranhas do navegador do celular e permite escolher **Automático**, **Claro** ou **Escuro** em Configurações.
    - **Cabeçalho enxuto e escalável:** exibe os ícones principais (`🔥`, `🏆`, `❓`) ao lado do menu sanduíche (`☰`), que concentra Perfil e Lembretes, Placar, Tutorial, Sugerir Melhoria, Efeitos Sonoros e Área do Mestre.
    - **Placar da Família e Amigos (`🏆`):** gera XP baseado em sequência, revisões e frases dominadas; permite compartilhar o progresso via link no WhatsApp (`?placar=...`) e importar automaticamente os amigos no ranking local, 100% sem servidor.
    - **Sugerir Melhoria (`💡`):** permite escolher uma categoria, escrever a dica/opinião e enviar formatada no WhatsApp ou copiar o texto.
