@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#6C3CE9" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Level Up" />
+  <meta name="description" content="Projeto Level Up — Aprenda inglês em família com missões diárias gamificadas e 100% de privacidade local." />
+  <title>Projeto Level Up 🚀 Inglês em Família</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <div class="app-wrapper">
+    <!-- =========================================================
+         TELA 1: BOAS-VINDAS / ONBOARDING
+    ========================================================== -->
+    <section id="view-onboarding" class="view onboarding-view hidden" aria-label="Boas-vindas">
+      <div class="onboarding-card">
+        <div class="hero-badge" aria-hidden="true">🚀</div>
+        <div class="brand-pill">PROJETO LEVEL UP</div>
+        <h1 class="onboarding-title">Inglês em Família,<br />uma missão por dia!</h1>
+        <p class="onboarding-subtitle">
+          Pratique poucos minutos por dia, treine a pronúncia e suba de nível junto com quem você ama.
+        </p>
+
+        <div class="privacy-chip">
+          <span aria-hidden="true">🛡️</span>
+          <span>100% privado: tudo fica salvo só neste aparelho, sem login ou cadastro.</span>
+        </div>
+
+        <form id="onboarding-form" class="onboarding-form" novalidate>
+          <div class="field-group">
+            <label class="field-label">Escolha seu avatar</label>
+            <div id="onboarding-avatars" class="avatar-picker" role="radiogroup" aria-label="Escolha seu avatar"></div>
+          </div>
+
+          <div class="field-group">
+            <label for="onboarding-name" class="field-label">Qual é o seu nome?</label>
+            <input
+              id="onboarding-name"
+              type="text"
+              class="text-input"
+              placeholder="Ex: Pai, Mãe, Gabriel, Duda, Tio..."
+              maxlength="28"
+              autocomplete="given-name"
+              required
+            />
+          </div>
+
+          <div class="field-group">
+            <label for="onboarding-time" class="field-label">Horário do lembrete diário</label>
+            <div class="time-row">
+              <input
+                id="onboarding-time"
+                type="time"
+                class="text-input time-input"
+                value="19:30"
+                required
+              />
+              <button type="button" id="btn-onboarding-ics" class="btn btn-teal btn-sm">
+                📅 Salvar Lembrete na Agenda
+              </button>
+            </div>
+            <p class="field-hint">
+              Baixa um arquivo <code>.ics</code> que cria um alarme diário recorrente no calendário do seu celular.
+            </p>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg btn-block">
+            Começar Minha Missão! 🚀
+          </button>
+
+          <button type="button" id="btn-onboarding-tutorial" class="btn btn-ghost btn-sm btn-block">
+            📖 Ver Tutorial: Como Funciona e Como Instalar no Celular
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TELA 2: ÁREA PRINCIPAL DE MISSÃO (SEM SPOILERS)
+    ========================================================== -->
+    <div id="view-app" class="view app-shell hidden">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <button type="button" id="btn-open-profile" class="profile-chip" title="Editar perfil e lembrete">
+          <span id="header-avatar" class="profile-avatar" aria-hidden="true">🚀</span>
+          <span class="profile-meta">
+            <span class="profile-greeting">Olá,</span>
+            <strong id="header-name" class="profile-name">Jogador</strong>
+          </span>
+        </button>
+
+        <div class="topbar-actions">
+          <div class="stat-pill streak-pill" title="Dias seguidos de missão">
+            <span aria-hidden="true">🔥</span>
+            <span id="header-streak">0</span>
+          </div>
+
+          <button
+            type="button"
+            id="btn-open-tutorial"
+            class="icon-btn"
+            aria-label="Abrir tutorial guiado de como usar o app"
+            title="Como funciona (Tutorial)"
+          >
+            ❓
+          </button>
+
+          <button
+            type="button"
+            id="btn-toggle-sfx"
+            class="icon-btn"
+            aria-label="Ativar ou silenciar efeitos sonoros"
+            title="Efeitos sonoros"
+          >
+            🔔
+          </button>
+
+          <button
+            type="button"
+            id="btn-open-admin"
+            class="icon-btn admin-trigger"
+            aria-label="Área do Mestre (protegida por PIN)"
+            title="Área do Mestre"
+          >
+            🔒
+          </button>
+        </div>
+      </header>
+
+      <!-- Mission Status Strip -->
+      <section class="mission-strip" aria-label="Progresso da missão de hoje">
+        <div class="mission-strip-top">
+          <span id="mission-day-badge" class="day-badge">🎯 Dia 1 da Missão</span>
+          <span id="mastered-badge" class="mastered-pill">⭐ 0 dominados</span>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar-track">
+            <div id="progress-bar-fill" class="progress-fill" style="width: 0%"></div>
+          </div>
+          <span id="progress-label" class="progress-label">0 de 0 hoje</span>
+        </div>
+      </section>
+
+      <!-- Active Mission Flashcard Arena -->
+      <main id="mission-arena" class="mission-arena">
+        <article id="flashcard" class="flashcard">
+          <div class="card-header">
+            <span id="card-counter" class="card-counter">Cartão 1 de 2</span>
+            <span id="card-level-badge" class="level-badge">Novo ✨</span>
+          </div>
+
+          <div class="card-phrase-wrap">
+            <span class="phrase-tag">🇬🇧 OUÇA E PRATIQUE</span>
+            <h2 id="card-english" class="card-english">It's okay to eat fish.</h2>
+          </div>
+
+          <!-- Web Speech API Audio Buttons -->
+          <div class="audio-controls">
+            <button type="button" id="btn-speak-normal" class="btn btn-audio btn-audio-normal">
+              <span class="audio-label">Ouvir Normal 🔊</span>
+              <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+            </button>
+            <button type="button" id="btn-speak-slow" class="btn btn-audio btn-audio-slow">
+              <span class="audio-label">Modo Tartaruga 🐢</span>
+              <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+            </button>
+          </div>
+
+          <!-- Reveal Button -->
+          <div id="reveal-area" class="reveal-area">
+            <button type="button" id="btn-reveal" class="btn btn-orange btn-lg btn-block">
+              Revelar Dica e Tradução 👀
+            </button>
+          </div>
+
+          <!-- Revealed Hint, Translation & Spaced Repetition Feedback -->
+          <div id="card-answer" class="card-answer hidden">
+            <div class="answer-box pronunciation-box">
+              <span class="answer-tag">🗣️ Pronúncia escrita</span>
+              <p id="card-pronunciation" class="pronunciation-text"></p>
+            </div>
+
+            <div class="answer-box translation-box">
+              <span class="answer-tag">🇧🇷 Tradução</span>
+              <p id="card-translation" class="translation-text"></p>
+            </div>
+
+            <div class="srs-section">
+              <p class="srs-prompt">Como você se saiu nessa frase?</p>
+              <div class="srs-grid">
+                <button type="button" class="btn srs-btn srs-blank" data-rating="blank">
+                  <span class="srs-title">Deu branco 😅</span>
+                  <span class="srs-sub">Volta hoje mesmo</span>
+                </button>
+                <button type="button" class="btn srs-btn srs-stuck" data-rating="stuck">
+                  <span class="srs-title">Deu uma travada 🤔</span>
+                  <span class="srs-sub">Volta amanhã</span>
+                </button>
+                <button type="button" class="btn srs-btn srs-easy" data-rating="easy">
+                  <span class="srs-title">Moleza! 😎</span>
+                  <span id="srs-easy-sub" class="srs-sub">Volta em 2 dias</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+      </main>
+
+      <!-- Celebration Screen (No cards pending for today) -->
+      <section id="mission-complete" class="mission-complete hidden" aria-label="Missão cumprida">
+        <div class="complete-card">
+          <div class="trophy-burst" aria-hidden="true">
+            <span class="trophy-emoji">🏆</span>
+          </div>
+          <h2 class="complete-title">Missão cumprida por hoje! Volte amanhã 🚀</h2>
+          <p id="complete-subtitle" class="complete-subtitle">
+            Mandou super bem! Seu cérebro já está guardando tudo no lugar certo.
+          </p>
+
+          <div class="complete-stats">
+            <div class="mini-stat">
+              <span class="mini-stat-icon" aria-hidden="true">🔥</span>
+              <strong id="complete-streak">1</strong>
+              <span>Dias seguidos</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-stat-icon" aria-hidden="true">✅</span>
+              <strong id="complete-reviewed">0</strong>
+              <span>Revisões hoje</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-stat-icon" aria-hidden="true">⭐</span>
+              <strong id="complete-mastered">0</strong>
+              <span>Dominados</span>
+            </div>
+          </div>
+
+          <div class="complete-reminder-box">
+            <p class="complete-reminder-text">
+              ⏰ Próximo lembrete configurado para <strong id="complete-reminder-time">19:30</strong>
+            </p>
+            <button type="button" id="btn-complete-ics" class="btn btn-teal btn-block">
+              📅 Salvar Lembrete na Agenda
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <footer class="app-footer">
+        <span>Projeto Level Up • 100% Local &amp; Privado 🛡️</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: PERFIL E LEMBRETE
+  ========================================================== -->
+  <div id="modal-profile" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-profile-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="modal-profile-title">Seu Perfil e Lembrete</h2>
+        <button type="button" class="close-btn" data-close-modal="modal-profile" aria-label="Fechar">✕</button>
+      </div>
+      <form id="profile-form" class="modal-body">
+        <div class="field-group">
+          <label class="field-label">Avatar</label>
+          <div id="profile-avatars" class="avatar-picker" role="radiogroup" aria-label="Escolha seu avatar"></div>
+        </div>
+        <div class="field-group">
+          <label for="profile-name" class="field-label">Seu nome</label>
+          <input id="profile-name" type="text" class="text-input" maxlength="28" required />
+        </div>
+        <div class="field-group">
+          <label for="profile-time" class="field-label">Horário do lembrete diário</label>
+          <input id="profile-time" type="time" class="text-input time-input" required />
+        </div>
+
+        <button type="button" id="btn-profile-ics" class="btn btn-teal btn-block">
+          📅 Salvar Lembrete na Agenda (.ics)
+        </button>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" data-close-modal="modal-profile">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Perfil</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: PIN DA ÁREA DO MESTRE
+  ========================================================== -->
+  <div id="modal-pin" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pin-title">
+    <div class="modal-sheet modal-pin-sheet">
+      <div class="modal-header">
+        <h2 id="pin-title">Área do Mestre 🔒</h2>
+        <button type="button" class="close-btn" data-close-modal="modal-pin" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body pin-body">
+        <p id="pin-subtitle" class="pin-subtitle">Digite seu PIN de 4 dígitos para acessar.</p>
+
+        <div id="pin-dots" class="pin-dots" aria-live="polite">
+          <span class="pin-dot"></span>
+          <span class="pin-dot"></span>
+          <span class="pin-dot"></span>
+          <span class="pin-dot"></span>
+        </div>
+
+        <p id="pin-error" class="pin-error" role="alert"></p>
+
+        <div class="keypad" aria-label="Teclado numérico do PIN">
+          <button type="button" class="key-btn" data-key="1">1</button>
+          <button type="button" class="key-btn" data-key="2">2</button>
+          <button type="button" class="key-btn" data-key="3">3</button>
+          <button type="button" class="key-btn" data-key="4">4</button>
+          <button type="button" class="key-btn" data-key="5">5</button>
+          <button type="button" class="key-btn" data-key="6">6</button>
+          <button type="button" class="key-btn" data-key="7">7</button>
+          <button type="button" class="key-btn" data-key="8">8</button>
+          <button type="button" class="key-btn" data-key="9">9</button>
+          <button type="button" class="key-btn key-muted" data-key="clear">Limpar</button>
+          <button type="button" class="key-btn" data-key="0">0</button>
+          <button type="button" class="key-btn key-muted" data-key="back" aria-label="Apagar dígito">⌫</button>
+        </div>
+
+        <button type="button" id="btn-forgot-pin" class="forgot-pin-link">
+          Esqueceu o PIN? Recuperar sem perder progresso
+        </button>
+
+        <!-- Recuperação de PIN (proteção anti-criança) -->
+        <form id="pin-recovery-box" class="pin-recovery-box hidden">
+          <div class="recovery-title">🔓 Redefinir PIN para o padrão (1234)</div>
+          <p class="recovery-desc">
+            Seu progresso e suas frases <strong>não serão apagados</strong>. Para confirmar que é um adulto, preencha os 2 campos abaixo:
+          </p>
+          <div class="field-group">
+            <label for="recovery-word" class="field-label">1. Digite a palavra <code>MESTRE</code></label>
+            <input id="recovery-word" type="text" class="text-input" placeholder="MESTRE" autocomplete="off" required />
+          </div>
+          <div class="field-group">
+            <label for="recovery-math" class="field-label">2. Quanto é <strong id="recovery-math-question">7 × 8</strong>?</label>
+            <input id="recovery-math" type="number" inputmode="numeric" class="text-input" placeholder="Resultado" required />
+          </div>
+          <p id="recovery-error" class="pin-error" role="alert"></p>
+          <div class="recovery-actions">
+            <button type="button" id="btn-cancel-recovery" class="btn btn-ghost btn-sm">Voltar</button>
+            <button type="submit" class="btn btn-orange btn-sm">Redefinir para 1234</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: ÁREA DO MESTRE (ADMIN PROTEGIDO)
+  ========================================================== -->
+  <div id="modal-admin" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="admin-title">
+    <div class="modal-sheet modal-admin-sheet">
+      <div class="modal-header admin-header">
+        <div>
+          <h2 id="admin-title">Área do Mestre ⚙️</h2>
+          <p class="admin-header-sub">Gerencie frases sem estragar a surpresa da família</p>
+        </div>
+        <div class="admin-header-actions">
+          <button type="button" id="btn-change-pin" class="btn btn-sm btn-ghost-light">🔑 PIN</button>
+          <button type="button" class="close-btn close-btn-light" data-close-modal="modal-admin" aria-label="Fechar">✕</button>
+        </div>
+      </div>
+
+      <div class="modal-body admin-body">
+        <!-- Aviso de PIN Padrão -->
+        <section id="admin-default-pin-alert" class="admin-card pin-alert-card hidden">
+          <div class="pin-alert-row">
+            <div>
+              <div class="admin-card-title">🔑 Você está usando o PIN padrão (1234)</div>
+              <p class="admin-card-desc">
+                Se quiser impedir que as crianças descubram o código e vejam spoilers, toque ao lado para criar seu próprio PIN.
+              </p>
+            </div>
+            <button type="button" id="btn-banner-change-pin" class="btn btn-orange btn-sm">
+              Trocar PIN
+            </button>
+          </div>
+        </section>
+
+        <!-- Share on WhatsApp Card -->
+        <section class="admin-card share-card">
+          <div class="admin-card-title">📲 Enviar Missão para a Família</div>
+          <p class="admin-card-desc">
+            Gera um link com todas as frases atuais. Ao abrir, cada familiar recebe as novidades sem perder o próprio progresso!
+          </p>
+          <div class="share-actions">
+            <button type="button" id="btn-share-whatsapp" class="btn btn-whatsapp btn-block">
+              Compartilhar Missão no WhatsApp 💬
+            </button>
+            <button type="button" id="btn-copy-link" class="btn btn-outline-teal btn-sm btn-block">
+              🔗 Copiar Link da Missão
+            </button>
+          </div>
+        </section>
+
+        <!-- Mission Day Control -->
+        <section class="admin-card day-control-card">
+          <div class="day-control-row">
+            <div>
+              <div class="admin-card-title">📅 Controle do Dia da Missão</div>
+              <p class="admin-card-desc">
+                Hoje está liberado até o <strong id="admin-current-day">Dia 1</strong> (início: <span id="admin-start-date"></span>).
+              </p>
+            </div>
+            <div class="day-stepper">
+              <button type="button" id="btn-day-prev" class="stepper-btn" aria-label="Voltar um dia">−</button>
+              <span id="admin-day-number" class="stepper-val">1</span>
+              <button type="button" id="btn-day-next" class="stepper-btn" aria-label="Avançar um dia">+</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Add / Edit Phrase Form -->
+        <section class="admin-card">
+          <div class="admin-card-title" id="phrase-form-title">➕ Adicionar Nova Frase</div>
+          <form id="phrase-form" class="phrase-form">
+            <input type="hidden" id="phrase-edit-id" value="" />
+            <div class="field-group">
+              <label for="phrase-en" class="field-label">Frase em Inglês</label>
+              <input id="phrase-en" type="text" class="text-input" placeholder='Ex: "Underneath the bridge."' required />
+            </div>
+            <div class="field-group">
+              <label for="phrase-pron" class="field-label">Pronúncia Escrita (como se fala)</label>
+              <input id="phrase-pron" type="text" class="text-input" placeholder='Ex: "Ânder-níf dê brídj"' required />
+            </div>
+            <div class="field-group">
+              <label for="phrase-pt" class="field-label">Tradução em Português</label>
+              <input id="phrase-pt" type="text" class="text-input" placeholder='Ex: "Debaixo da ponte."' required />
+            </div>
+            <div class="field-row">
+              <div class="field-group field-day">
+                <label for="phrase-day" class="field-label">Dia da Missão</label>
+                <input id="phrase-day" type="number" min="1" max="365" value="1" class="text-input" required />
+              </div>
+              <div class="phrase-form-btns">
+                <button type="button" id="btn-cancel-edit" class="btn btn-ghost hidden">Cancelar</button>
+                <button type="submit" id="btn-save-phrase" class="btn btn-primary">Adicionar Frase</button>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <!-- Phrase List -->
+        <section class="admin-card">
+          <div class="list-header">
+            <div class="admin-card-title">📚 Frases Cadastradas (<span id="admin-phrase-count">0</span>)</div>
+            <div id="admin-day-filters" class="day-filters"></div>
+          </div>
+          <div id="admin-phrase-list" class="admin-phrase-list"></div>
+        </section>
+
+        <!-- Reset Default Mission -->
+        <div class="admin-footer-tools">
+          <button type="button" id="btn-reset-mission" class="btn btn-danger-ghost btn-sm">
+            🔄 Restaurar Frases Padrão (Missão 1)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: TUTORIAL GUIADO INTERATIVO
+  ========================================================== -->
+  <div id="modal-tutorial" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tutorial-title">
+    <div class="modal-sheet modal-tutorial-sheet">
+      <div class="modal-header tutorial-header">
+        <div>
+          <h2 id="tutorial-title">Guia Rápido Level Up 📖</h2>
+          <p id="tutorial-step-counter" class="admin-header-sub">Passo 1 de 5</p>
+        </div>
+        <button type="button" class="close-btn close-btn-light" data-close-modal="modal-tutorial" aria-label="Fechar tutorial">✕</button>
+      </div>
+
+      <div class="modal-body tutorial-body">
+        <div id="tutorial-dots" class="tutorial-dots" aria-hidden="true"></div>
+        <div id="tutorial-slide-content" class="tutorial-slide"></div>
+
+        <div class="tutorial-nav">
+          <button type="button" id="btn-tutorial-prev" class="btn btn-ghost">← Anterior</button>
+          <button type="button" id="btn-tutorial-next" class="btn btn-primary">Próximo →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
