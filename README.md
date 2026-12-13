@@ -27,6 +27,8 @@ https://cristiandelucaitj-lang.github.io/projeto-level-up/
    - Botão **Revelar Dica e Tradução 👀** com pronúncia escrita e tradução em português.
    - Tela comemorativa com confetes ao zerar o dia: *"Missão cumprida por hoje! Volte amanhã 🚀"*, incluindo:
      - **Painel de evolução (sem spoilers):** resumo das frases liberadas até hoje (Aprendendo, Quase lá e Dominadas), com toque rápido para ouvir a pronúncia e ver quando cada frase volta.
+     - **Botão "🔓 Fazer +2 frases novas hoje":** permite ao usuário avançar além da meta diária se estiver animado, com orientação saudável de repetição espaçada caso exagere no mesmo dia, mantendo futuras frases sem spoilers até serem desbloqueadas.
+     - **Ritmo diário configurável no Perfil:** 2/dia (Recomendado), 3/dia (Animado) ou 4/dia (Intenso).
      - **Botão "🔁 Repetir lições de hoje":** inicia um modo de treino extra com as frases liberadas até hoje sem alterar o agendamento SRS.
      - **Botão "⏰ Ver lembretes":** abre diretamente a área de lembretes salvos para visualizar, editar, adicionar ou exportar.
    - **Layout estilo app nativo unificado:** cabeçalho e rodapé fixos presentes desde a tela inicial (boas-vindas), na missão e na tela de Perfil e Lembretes, permitindo ver o avatar e o nome ganhando vida ao vivo no topo e eliminando espaços vazios no topo.
@@ -39,10 +41,12 @@ https://cristiandelucaitj-lang.github.io/projeto-level-up/
    - PIN padrão inicial: `1234`, com aviso interno incentivando a troca caso desejem evitar spoilers das crianças.
    - Recuperação segura de PIN ("Esqueceu o PIN?") com confirmação para adultos (palavra `MESTRE` + multiplicação) que redefine para `1234` sem apagar progresso ou frases.
    - CRUD completo de frases (Inglês, Pronúncia Escrita, Tradução e Dia da Missão), controle do dia atual e botão **Compartilhar Missão no WhatsApp 💬** com importação automática via URL preservando o progresso individual de cada familiar.
-5. **Novidades Separadas e Tutorial Guiado (`❓` + alerta `!`):**
+5. **Novidades Estilo Stories (1 por vez) e Tutorial Enxuto (`❓` + alerta `!`):**
    - Controlado por `TUTORIAL_VERSION` e `TUTORIAL_WHATS_NEW` em `app.js`.
-   - Quando há novidades, o alerta `!` aparece no botão `❓`. Ao tocar, abre um **modal exclusivo e limpo só com as novidades** e um botão **"Ver tutorial completo"** logo abaixo. Sem novidades pendentes, o botão `❓` abre o tutorial direto.
-6. **Menu Sanduíche (`☰`), Placar da Família (`🏆`) e Sugerir Melhoria (`💡`):**
+   - Quando há novidades, o alerta `!` aparece no botão `❓`. Ao tocar, exibe **1 novidade por vez** (estilo Stories com barrinhas de progresso e leitura rápida) e link discreto **"Ver guia completo do app"** abaixo.
+   - Dicas educativas usam revelação progressiva (acordeão expansível) e textos curtos escaneáveis.
+6. **Tema Visual (Claro, Escuro e Automático), Menu Sanduíche (`☰`), Placar (`🏆`) e Sugerir Melhoria (`💡`):**
+   - **Modo Escuro nativo (`[data-theme="dark"]` + `color-scheme`):** evita inversões estranhas do navegador do celular e permite escolher **Automático**, **Claro** ou **Escuro** no menu `☰` e no Perfil.
    - **Cabeçalho enxuto e escalável:** exibe os ícones principais (`🔥`, `🏆`, `❓`) ao lado do menu sanduíche (`☰`), que concentra Perfil e Lembretes, Placar, Tutorial, Sugerir Melhoria, Efeitos Sonoros e Área do Mestre.
    - **Placar da Família e Amigos (`🏆`):** gera XP baseado em sequência, revisões e frases dominadas; permite compartilhar o progresso via link no WhatsApp (`?placar=...`) e importar automaticamente os amigos no ranking local, 100% sem servidor.
    - **Sugerir Melhoria (`💡`):** permite escolher uma categoria, escrever a dica/opinião e enviar formatada no WhatsApp ou copiar o texto.

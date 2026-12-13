@@ -8,14 +8,26 @@
 
   const STORAGE_KEY = 'projeto_level_up_state_v1';
   const DEFAULT_PIN = '1234';
-  const APP_VERSION = 'v1.7';
-  const TUTORIAL_VERSION = 8;
+  const APP_VERSION = 'v1.8';
+  const TUTORIAL_VERSION = 9;
   const AVATARS = ['🚀', '🦁', '🦊', '🐼', '🦄', '🎮', '⚡', '🌟', '🐯', '🦋', '🎧', '⚽'];
 
   const TUTORIAL_WHATS_NEW = [
-    { icon: '☰', text: 'Novo menu sanduíche no topo reunindo perfil, placar, sons, sugestões e Área do Mestre sem poluir a tela.' },
-    { icon: '🏆', text: 'Novo Placar da Família e Amigos: envie seu progresso no WhatsApp e acompanhe quem está liderando o ranking!' },
-    { icon: '💡', text: 'Nova área "Sugerir Melhoria" no menu para você enviar suas ideias e opiniões sobre o app.' }
+    {
+      icon: '🌙',
+      title: 'Modo Escuro Bonito!',
+      text: 'O app agora acompanha o modo escuro do celular sem ficar estranho. Você também pode escolher Claro, Escuro ou Automático no menu ☰.'
+    },
+    {
+      icon: '🔓',
+      title: 'Avance no Seu Ritmo!',
+      text: 'Acabou as frases de hoje e quer continuar? Agora dá para liberar +2 frases novas extras ou ajustar seu ritmo no Perfil!'
+    },
+    {
+      icon: '⚡',
+      title: 'Tudo Mais Curto e Rápido',
+      text: 'As novidades agora aparecem 1 por vez e o guia do app ficou super enxuto para você ler em segundos.'
+    }
   ];
 
   // Mapa de áudios neurais reproduzidos sob demanda online (com fallback offline automático)
@@ -34,59 +46,56 @@
   const TUTORIAL_STEPS = [
     {
       icon: '🚀',
-      title: 'Missões Diárias sem Spoilers!',
-      desc: 'A família toda aprende inglês junta em apenas 5 minutinhos por dia, sem precisar criar conta nem cadastro em lugar nenhum.',
+      title: '5 Minutos por Dia',
+      desc: 'Aprenda inglês em família sem conta, sem login e sem spoilers.',
       items: [
-        { icon: '🔒', html: '<strong>Tudo fica só no seu celular:</strong> seu nome, avatar, sequência e progresso são salvos apenas neste aparelho.' },
-        { icon: '🎁', html: '<strong>Surpresa no final de cada desafio:</strong> só aparecem as frases liberadas até hoje. Os próximos dias continuam guardados!' },
-        { icon: '⏰', html: '<strong>Vários lembretes no dia:</strong> toque no seu nome no topo (ou em "Ver lembretes") para criar, editar ou baixar seus horários estratégicos.' }
+        { icon: '🔒', html: '<strong>100% no seu celular:</strong> tudo fica salvo só aqui.' },
+        { icon: '🔓', html: '<strong>No seu ritmo:</strong> recomendamos 2 frases novas por dia, mas você pode liberar extras.' }
       ],
-      tip: '💡 Praticar um pouquinho todos os dias funciona como uma criança que escuta pai e mãe diariamente: o inglês entra de forma natural!'
+      tip: '💡 Um pouquinho todo dia fixa muito melhor do que estudar horas de uma vez!'
     },
     {
       icon: '🔊',
-      title: 'Ouça, Fale e Descubra',
-      desc: 'Em cada cartão, tente ler ou lembrar o sentido da frase antes de abrir a resposta.',
+      title: 'Ouça e Pratique',
+      desc: 'Escute a frase, fale em voz alta e só depois abra a resposta.',
       items: [
-        { icon: '🔊', html: '<strong>Ouvir Normal:</strong> voz natural em inglês americano (<code>en-US</code>) em velocidade normal, leve e sem ocupar memória do celular.' },
-        { icon: '🐢', html: '<strong>Modo Tartaruga:</strong> pronúncia bem devagarinho e clara para você pegar cada sílaba com calma.' },
-        { icon: '✈️', html: '<strong>Ficou sem internet?</strong> Sem problemas: o app muda sozinho para a voz offline do seu celular na hora.' },
-        { icon: '👀', html: '<strong>Revelar Dica e Tradução:</strong> mostra como ler a frase em português e o significado dela.' }
+        { icon: '🔊', html: '<strong>Normal e Tartaruga 🐢:</strong> voz natural online e modo offline automático se a internet cair.' },
+        { icon: '👀', html: '<strong>Dica e Tradução:</strong> mostra como falar lendo em português.' }
       ],
-      tip: '🗣️ Tente repetir a frase em voz alta depois de ouvir. Isso ajuda muito a destravar a fala!'
+      tip: '🗣️ Falar em voz alta destrava muito mais rápido!'
     },
     {
       icon: '🧠',
-      title: 'Memória Inteligente (Repetição Espaçada)',
-      desc: 'Depois de revelar a tradução, responda com sinceridade como foi. O app calcula sozinho o melhor dia para revisar cada frase:',
+      title: 'Memória Inteligente',
+      desc: 'Responda com sinceridade e o app agenda a próxima revisão:',
       items: [
-        { icon: '😅', html: '<strong>Deu branco:</strong> volta para o final da fila de HOJE mesmo para você tentar de novo em seguida.' },
-        { icon: '🤔', html: '<strong>Deu uma travada:</strong> volta AMANHÃ (+1 dia) para fixar bem.' },
-        { icon: '😎', html: '<strong>Moleza!:</strong> volta em 2, 4, 7 e depois 15 dias, até virar frase <strong>Dominada ⭐</strong>!' }
+        { icon: '😅', html: '<strong>Deu branco:</strong> volta hoje no fim da fila.' },
+        { icon: '🤔', html: '<strong>Travou:</strong> volta amanhã.' },
+        { icon: '😎', html: '<strong>Moleza!:</strong> volta em 2, 4, 7 e 15 dias (<strong>Dominado ⭐</strong>).' }
       ],
-      tip: '🏆 Ao zerar o dia, você vê seu painel de evolução e ainda pode tocar em "Repetir lições de hoje" para treinar mais!'
+      tip: '🔁 Ao terminar, você ainda pode repetir as lições de hoje!'
     },
     {
       icon: '📱',
-      title: 'Coloque o Ícone na Tela do Celular',
-      desc: 'Você pode deixar o Projeto Level Up na tela inicial do seu celular igual a um aplicativo comum, sem ocupar quase nada de espaço.',
+      title: 'Coloque na Tela Inicial',
+      desc: 'Use o Level Up como um aplicativo direto na tela do celular.',
       items: [
-        { icon: '🌐', html: '<strong>Primeiro passo importante:</strong> se você abriu o link clicando no WhatsApp, toque nos 3 pontinhos e escolha <strong>"Abrir no Chrome"</strong> (no Android) ou <strong>"Abrir no Safari"</strong> (no iPhone). Dentro do WhatsApp o celular não deixa instalar!' },
-        { icon: '🤖', html: '<strong>Android (Chrome, Edge, Samsung Internet...):</strong> toque nos <strong>3 pontinhos (⋮)</strong> ou <strong>3 risquinhos (☰)</strong> e procure <strong>"Instalar aplicativo"</strong>, <strong>"Instalar"</strong>, <strong>"Adicionar à tela inicial"</strong> ou <strong>"Criar atalho"</strong>. <em>O nome exato muda conforme o celular e o navegador, mas todos criam o ícone do app!</em>' },
-        { icon: '🍎', html: '<strong>iPhone / iPad (Safari):</strong> toque no botão <strong>Compartilhar (⬆️)</strong> na barra de baixo, role a lista e toque em <strong>"Adicionar à Tela de Início"</strong>.' }
+        { icon: '🌐', html: '<strong>Saia do WhatsApp antes:</strong> toque nos 3 pontinhos e abra no <strong>Chrome</strong> ou <strong>Safari</strong>.' },
+        { icon: '🤖', html: '<strong>Android:</strong> menu <strong>⋮</strong> → <em>Instalar</em>, <em>Criar atalho</em> ou <em>Adicionar à tela inicial</em>.' },
+        { icon: '🍎', html: '<strong>iPhone (Safari):</strong> Compartilhar <strong>⬆️</strong> → <em>Adicionar à Tela de Início</em>.' }
       ],
-      tip: '🔄 Mesmo instalado como ícone ou atalho, sempre que abrir com internet ele recebe as novidades automaticamente!'
+      tip: '🔄 Atualizações chegam sozinhas sempre que abrir com internet.'
     },
     {
-      icon: '🔑',
-      title: 'Menu (☰), Placar e Área do Mestre',
-      desc: 'No topo da tela você tem o troféu (🏆) para o Placar da Família e o menu (☰) com todas as opções organizadas.',
+      icon: '☰',
+      title: 'Menu, Placar e Mestre',
+      desc: 'Tudo organizado lá em cima no troféu (🏆) e no menu (☰).',
       items: [
-        { icon: '🏆', html: '<strong>Placar da Família e Amigos:</strong> compartilhe seu link de progresso no WhatsApp para entrar no ranking dos amigos e gerar uma competição saudável!' },
-        { icon: '💡', html: '<strong>Sugerir Melhoria:</strong> tem alguma ideia legal? Abra o menu (☰) e envie sua opinião.' },
-        { icon: '🔒', html: '<strong>Área do Mestre (no menu ☰):</strong> gerencia frases e compartilha missões. O PIN inicial padrão é <strong>1234</strong> (trocável em 🔑 PIN, e recuperável sem perder progresso).' }
+        { icon: '🏆', html: '<strong>Placar da Família:</strong> mande seu link no WhatsApp e dispute o ranking!' },
+        { icon: '🌙', html: '<strong>Tema e Sugestões:</strong> mude para Claro/Escuro ou envie ideias no menu <strong>☰</strong>.' },
+        { icon: '🔒', html: '<strong>Área do Mestre:</strong> PIN padrão <strong>1234</strong> (trocável e recuperável sem perder nada).' }
       ],
-      tip: '❓ Sempre que sair uma novidade no app, um alerta (!) aparece no botão ❓ lá em cima para você conferir.'
+      tip: '✨ Quando aparecer ! no botão ❓, toque para ver as novidades!'
     }
   ];
 
@@ -209,12 +218,15 @@
           { id: 'rem-default', time: '19:30', label: 'Em família 🌙' }
         ],
         sfxEnabled: true,
+        theme: 'auto', // 'auto' | 'light' | 'dark'
+        dailyNewGoal: 2, // 2 (recomendado), 3 ou 4
         tutorialSeen: false,
         lastSeenTutorialVersion: 0
       },
       missionStartDate: getTodayISO(),
       adminPin: DEFAULT_PIN,
       cards: DEFAULT_CARDS.map((c) => ({ ...c })),
+      unlockedExtraIds: [],
       progress: {},
       friends: [],
       stats: {
@@ -222,6 +234,7 @@
         lastActiveDate: null,
         reviewedTodayDate: getTodayISO(),
         reviewedTodayCount: 0,
+        extraUnlockedToday: 0,
         totalReviews: 0,
         completedCardsToday: []
       }
@@ -249,6 +262,15 @@
           .filter(Boolean);
       }
 
+      if (!['auto', 'light', 'dark'].includes(mergedProfile.theme)) {
+        mergedProfile.theme = 'auto';
+      }
+      if (![2, 3, 4].includes(Number(mergedProfile.dailyNewGoal))) {
+        mergedProfile.dailyNewGoal = 2;
+      } else {
+        mergedProfile.dailyNewGoal = Number(mergedProfile.dailyNewGoal);
+      }
+
       const mergedStats = { ...base.stats, ...(parsed.stats || {}) };
       if (typeof mergedStats.totalReviews !== 'number' || mergedStats.totalReviews < (mergedStats.reviewedTodayCount || 0)) {
         mergedStats.totalReviews = mergedStats.reviewedTodayCount || 0;
@@ -263,6 +285,7 @@
         cards: Array.isArray(parsed.cards) && parsed.cards.length > 0
           ? parsed.cards.map(sanitizeCard).filter(Boolean)
           : base.cards,
+        unlockedExtraIds: Array.isArray(parsed.unlockedExtraIds) ? parsed.unlockedExtraIds.map(String) : [],
         progress: parsed.progress && typeof parsed.progress === 'object' ? parsed.progress : {},
         friends: Array.isArray(parsed.friends)
           ? parsed.friends.map(sanitizeFriend).filter(Boolean)
@@ -355,19 +378,45 @@
     if (state.stats.reviewedTodayDate !== today) {
       state.stats.reviewedTodayDate = today;
       state.stats.reviewedTodayCount = 0;
+      state.stats.extraUnlockedToday = 0;
       state.stats.completedCardsToday = [];
       saveState();
     }
   }
 
   /* =========================================================
-     SPACED REPETITION ENGINE (SRS)
+     SPACED REPETITION ENGINE (SRS + HEALTHY DAILY PACE)
   ========================================================= */
+  function isCardUnlocked(card) {
+    const currentDay = getCurrentMissionDay();
+    if (card.day <= currentDay) return true;
+    return Array.isArray(state.unlockedExtraIds) && state.unlockedExtraIds.includes(card.id);
+  }
+
+  function ensureDailyGoalUnlocked() {
+    const goal = Number(state.profile.dailyNewGoal) || 2;
+    if (goal <= 2) return;
+    const unlockedCount = state.cards.filter(isCardUnlocked).length;
+    const minTarget = getCurrentMissionDay() * goal;
+    if (unlockedCount >= minTarget) return;
+
+    const locked = state.cards
+      .filter((c) => !isCardUnlocked(c))
+      .sort((a, b) => a.day - b.day);
+    const needed = Math.min(minTarget - unlockedCount, locked.length);
+    if (needed > 0) {
+      if (!Array.isArray(state.unlockedExtraIds)) state.unlockedExtraIds = [];
+      for (let i = 0; i < needed; i++) {
+        state.unlockedExtraIds.push(locked[i].id);
+      }
+      saveState();
+    }
+  }
+
   function isCardDueToday(card) {
     const today = getTodayISO();
-    const currentDay = getCurrentMissionDay();
-    // Anti-spoiler: nunca mostrar frases de dias futuros!
-    if (card.day > currentDay) return false;
+    // Anti-spoiler: mostra apenas frases liberadas até o dia atual ou desbloqueadas pelo usuário
+    if (!isCardUnlocked(card)) return false;
 
     const prog = state.progress[card.id];
     if (!prog || !prog.nextReviewDate) return true;
@@ -1121,6 +1170,9 @@
     menuItemLeaderboard: document.getElementById('menu-item-leaderboard'),
     menuItemTutorial: document.getElementById('menu-item-tutorial'),
     menuItemFeedback: document.getElementById('menu-item-feedback'),
+    menuItemTheme: document.getElementById('menu-item-theme'),
+    menuThemeIcon: document.getElementById('menu-theme-icon'),
+    menuThemeStatus: document.getElementById('menu-theme-status'),
     menuItemSfx: document.getElementById('menu-item-sfx'),
     menuSfxIcon: document.getElementById('menu-sfx-icon'),
     menuSfxStatus: document.getElementById('menu-sfx-status'),
@@ -1178,6 +1230,8 @@
     statStrongCount: document.getElementById('stat-strong-count'),
     statMasteredCount: document.getElementById('stat-mastered-count'),
     completePhrasesList: document.getElementById('complete-phrases-list'),
+    btnUnlockExtra: document.getElementById('btn-unlock-extra'),
+    extraPaceNote: document.getElementById('extra-pace-note'),
     btnRepeatToday: document.getElementById('btn-repeat-today'),
     btnViewReminders: document.getElementById('btn-view-reminders'),
     completeReminderCount: document.getElementById('complete-reminder-count'),
@@ -1238,11 +1292,17 @@
     adminPhraseList: document.getElementById('admin-phrase-list'),
     btnResetMission: document.getElementById('btn-reset-mission'),
 
-    // News Modal (separate from tutorial)
+    // News Modal (Stories 1-by-1 style)
     modalNews: document.getElementById('modal-news'),
-    newsList: document.getElementById('news-list'),
+    newsStepCounter: document.getElementById('news-step-counter'),
+    newsProgressBars: document.getElementById('news-progress-bars'),
+    newsSlideCard: document.getElementById('news-slide-card'),
+    btnNewsPrev: document.getElementById('btn-news-prev'),
+    btnNewsNext: document.getElementById('btn-news-next'),
     btnNewsOpenTutorial: document.getElementById('btn-news-open-tutorial'),
-    btnNewsClose: document.getElementById('btn-news-close'),
+
+    // Theme meta tag
+    metaThemeColor: document.getElementById('meta-theme-color'),
 
     // Tutorial Modal
     modalTutorial: document.getElementById('modal-tutorial'),
@@ -1274,8 +1334,55 @@
   let pinFirstEntry = '';
   let recoveryExpectedAnswer = 56;
 
-  // Tutorial modal state
+  // Tutorial & News Stories modal state
   let tutorialStepIndex = 0;
+  let newsStepIndex = 0;
+
+  /* =========================================================
+     THEME ENGINE (AUTO / LIGHT / DARK)
+  ========================================================= */
+  const systemDarkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+  function applyTheme() {
+    const pref = state.profile.theme || 'auto';
+    const isSystemDark = systemDarkQuery ? systemDarkQuery.matches : false;
+    const resolved = pref === 'auto' ? (isSystemDark ? 'dark' : 'light') : pref;
+
+    document.documentElement.setAttribute('data-theme', resolved);
+    if (el.metaThemeColor) {
+      el.metaThemeColor.setAttribute('content', resolved === 'dark' ? '#110C22' : '#6C3CE9');
+    }
+
+    if (el.menuThemeIcon && el.menuThemeStatus) {
+      if (pref === 'dark') {
+        el.menuThemeIcon.textContent = '🌙';
+        el.menuThemeStatus.textContent = 'Modo Escuro';
+      } else if (pref === 'light') {
+        el.menuThemeIcon.textContent = '☀️';
+        el.menuThemeStatus.textContent = 'Modo Claro';
+      } else {
+        el.menuThemeIcon.textContent = '📱';
+        el.menuThemeStatus.textContent = `Automático (${resolved === 'dark' ? 'Escuro' : 'Claro'})`;
+      }
+    }
+
+    document.querySelectorAll('.theme-chip').forEach((chip) => {
+      chip.classList.toggle('selected', chip.getAttribute('data-theme-val') === pref);
+    });
+  }
+
+  function syncPaceChipsUI() {
+    const currentPace = String(state.profile.dailyNewGoal || 2);
+    document.querySelectorAll('.pace-chip[data-pace]').forEach((chip) => {
+      chip.classList.toggle('selected', chip.getAttribute('data-pace') === currentPace);
+    });
+  }
+
+  if (systemDarkQuery && typeof systemDarkQuery.addEventListener === 'function') {
+    systemDarkQuery.addEventListener('change', () => {
+      if ((state.profile.theme || 'auto') === 'auto') applyTheme();
+    });
+  }
 
   /* =========================================================
      AVATAR PICKER RENDERER (WhatsApp Single-Row Style)
@@ -1619,6 +1726,7 @@
     el.viewMission.classList.remove('hidden');
 
     ensureTodayStats();
+    ensureDailyGoalUnlocked();
     if (!isPracticeMode) {
       buildDueQueue();
     }
@@ -1680,7 +1788,10 @@
   function renderCompleteProgress() {
     const currentDay = getCurrentMissionDay();
     const unlockedCards = state.cards
-      .filter((c) => c.day <= currentDay)
+      .filter(isCardUnlocked)
+      .sort((a, b) => a.day - b.day);
+    const lockedCards = state.cards
+      .filter((c) => !isCardUnlocked(c))
       .sort((a, b) => a.day - b.day);
 
     let learning = 0;
@@ -1699,13 +1810,30 @@
     });
 
     el.completeDayNum.textContent = String(currentDay);
-    el.completeUnlockedRatio.textContent = `${unlockedCards.length} ${unlockedCards.length === 1 ? 'frase liberada' : 'frases liberadas'}`;
+    el.completeUnlockedRatio.textContent = `${unlockedCards.length} de ${state.cards.length} frases liberadas`;
     el.statLearningCount.textContent = String(learning);
     el.statStrongCount.textContent = String(strong);
     el.statMasteredCount.textContent = String(mastered);
     updateReminderCountUI();
 
     el.btnRepeatToday.disabled = unlockedCards.length === 0;
+
+    // Healthy SRS Extra Unlock Button
+    if (lockedCards.length > 0) {
+      const nextBatch = Math.min(2, lockedCards.length);
+      el.btnUnlockExtra.textContent = `🔓 Fazer +${nextBatch} ${nextBatch === 1 ? 'frase nova' : 'frases novas'} hoje`;
+      el.btnUnlockExtra.classList.remove('hidden');
+      el.extraPaceNote.classList.remove('hidden');
+      if ((state.stats.extraUnlockedToday || 0) >= 2) {
+        el.extraPaceNote.textContent = '🧠 Dica de memória: você já avançou bastante hoje! Descansar ajuda o cérebro a fixar.';
+      } else {
+        el.extraPaceNote.textContent = '🧠 2 frases novas por dia é o ritmo recomendado, mas você pode avançar se quiser!';
+      }
+    } else {
+      el.btnUnlockExtra.classList.add('hidden');
+      el.extraPaceNote.classList.remove('hidden');
+      el.extraPaceNote.textContent = '🎉 Você já liberou todas as frases desta missão! Continue revisando para dominar todas ⭐';
+    }
 
     el.completePhrasesList.innerHTML = '';
     unlockedCards.forEach((card) => {
@@ -1731,6 +1859,43 @@
       });
       el.completePhrasesList.appendChild(row);
     });
+  }
+
+  function unlockExtraPhrasesToday() {
+    const lockedCards = state.cards
+      .filter((c) => !isCardUnlocked(c))
+      .sort((a, b) => a.day - b.day);
+
+    if (lockedCards.length === 0) {
+      showToast('Todas as frases desta missão já foram liberadas! 🎉', 'info');
+      return;
+    }
+
+    const batchSize = Math.min(2, lockedCards.length);
+    if ((state.stats.extraUnlockedToday || 0) >= 2) {
+      const ok = window.confirm(
+        `🧠 Dica de repetição espaçada: você já liberou frases extras hoje! Dormir e revisar amanhã ajuda muito mais a memória.\n\nQuer liberar mais ${batchSize} ${batchSize === 1 ? 'frase nova' : 'frases novas'} mesmo assim?`
+      );
+      if (!ok) return;
+    }
+
+    if (!Array.isArray(state.unlockedExtraIds)) state.unlockedExtraIds = [];
+    const newlyUnlocked = lockedCards.slice(0, batchSize);
+    newlyUnlocked.forEach((c) => {
+      if (!state.unlockedExtraIds.includes(c.id)) {
+        state.unlockedExtraIds.push(c.id);
+      }
+    });
+    state.stats.extraUnlockedToday = (state.stats.extraUnlockedToday || 0) + newlyUnlocked.length;
+    saveState();
+
+    isPracticeMode = false;
+    celebrationFired = false;
+    buildDueQueue();
+    renderHeaderAndStrip();
+    renderMissionArea();
+    if (el.appScrollBody) el.appScrollBody.scrollTop = 0;
+    showToast(`🔓 +${newlyUnlocked.length} ${newlyUnlocked.length === 1 ? 'frase nova liberada' : 'frases novas liberadas'}! Bons estudos 🚀`, 'success');
   }
 
   function renderMissionArea() {
@@ -1818,9 +1983,8 @@
   }
 
   function startRepeatTodayPractice() {
-    const currentDay = getCurrentMissionDay();
     const unlockedIds = state.cards
-      .filter((c) => c.day <= currentDay)
+      .filter(isCardUnlocked)
       .sort((a, b) => a.day - b.day)
       .map((c) => c.id);
 
@@ -1898,16 +2062,34 @@
   }
 
   function openNewsModal() {
-    el.newsList.innerHTML = '';
-    TUTORIAL_WHATS_NEW.forEach((item) => {
-      const row = document.createElement('div');
-      row.className = 'news-item';
-      row.innerHTML = `<span class="news-item-icon" aria-hidden="true">${item.icon}</span><span></span>`;
-      row.querySelector('span:last-child').textContent = item.text;
-      el.newsList.appendChild(row);
-    });
+    newsStepIndex = 0;
     markNewsAsSeen();
+    renderNewsSlide();
     openModal(el.modalNews);
+  }
+
+  function renderNewsSlide() {
+    const total = TUTORIAL_WHATS_NEW.length;
+    const item = TUTORIAL_WHATS_NEW[newsStepIndex];
+    el.newsStepCounter.textContent = `${newsStepIndex + 1} de ${total}`;
+
+    el.newsProgressBars.innerHTML = '';
+    for (let i = 0; i < total; i++) {
+      const bar = document.createElement('span');
+      bar.className = `story-bar${i < newsStepIndex ? ' done' : ''}${i === newsStepIndex ? ' active' : ''}`;
+      el.newsProgressBars.appendChild(bar);
+    }
+
+    el.newsSlideCard.innerHTML = `
+      <div class="news-story-emoji" aria-hidden="true">${item.icon}</div>
+      <h3></h3>
+      <p></p>
+    `;
+    el.newsSlideCard.querySelector('h3').textContent = item.title;
+    el.newsSlideCard.querySelector('p').textContent = item.text;
+
+    el.btnNewsPrev.style.visibility = newsStepIndex === 0 ? 'hidden' : 'visible';
+    el.btnNewsNext.textContent = newsStepIndex === total - 1 ? 'Entendi, ótimo! 🚀' : 'Próxima →';
   }
 
   function openTutorialModal(startAt = 0) {
@@ -2339,8 +2521,20 @@
     openTutorialModal(0);
   });
 
-  el.btnNewsClose.addEventListener('click', () => {
-    closeModal(el.modalNews);
+  el.btnNewsPrev.addEventListener('click', () => {
+    if (newsStepIndex > 0) {
+      newsStepIndex -= 1;
+      renderNewsSlide();
+    }
+  });
+
+  el.btnNewsNext.addEventListener('click', () => {
+    if (newsStepIndex < TUTORIAL_WHATS_NEW.length - 1) {
+      newsStepIndex += 1;
+      renderNewsSlide();
+    } else {
+      closeModal(el.modalNews);
+    }
   });
 
   el.btnTutorialPrev.addEventListener('click', () => {
@@ -2374,6 +2568,8 @@
       updateLiveHeaderPreview(el.profileName.value || state.profile.name, emoji);
     });
     el.profileName.value = state.profile.name;
+    syncPaceChipsUI();
+    applyTheme();
     resetReminderEditor('profile');
     renderRemindersList('profile');
     navigateToSubView('profile');
@@ -2471,6 +2667,42 @@
   el.menuItemFeedback.addEventListener('click', () => {
     closeModal(el.modalMenu);
     navigateToSubView('feedback');
+  });
+
+  // Theme & Daily Pace Pickers (Profile + Hamburger Menu)
+  el.menuItemTheme.addEventListener('click', () => {
+    const order = ['auto', 'light', 'dark'];
+    const current = state.profile.theme || 'auto';
+    const next = order[(order.indexOf(current) + 1) % order.length];
+    state.profile.theme = next;
+    saveState();
+    applyTheme();
+    const label = next === 'dark' ? '🌙 Modo Escuro ativado' : next === 'light' ? '☀️ Modo Claro ativado' : '📱 Tema Automático (segue o celular)';
+    showToast(label, 'info');
+  });
+
+  document.querySelectorAll('.theme-chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      state.profile.theme = chip.getAttribute('data-theme-val') || 'auto';
+      saveState();
+      applyTheme();
+    });
+  });
+
+  document.querySelectorAll('.pace-chip[data-pace]').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const pace = parseInt(chip.getAttribute('data-pace'), 10) || 2;
+      state.profile.dailyNewGoal = pace;
+      saveState();
+      syncPaceChipsUI();
+      ensureDailyGoalUnlocked();
+      const note = pace === 2
+        ? '🌱 Ritmo recomendado (2 frases/dia) selecionado!'
+        : pace === 3
+          ? '⚡ Ritmo animado (3 frases/dia) selecionado!'
+          : '🔥 Ritmo intenso (4 frases/dia): lembre de manter as revisões em dia!';
+      showToast(note, 'info');
+    });
   });
 
   el.menuItemSfx.addEventListener('click', () => {
@@ -2571,7 +2803,8 @@
     }
   });
 
-  // Celebration: Repeat Today's Lessons & View Reminders
+  // Celebration: Unlock Extra Phrases, Repeat Today's Lessons & View Reminders
+  el.btnUnlockExtra.addEventListener('click', unlockExtraPhrasesToday);
   el.btnRepeatToday.addEventListener('click', startRepeatTodayPractice);
 
   el.btnExitPractice.addEventListener('click', () => {
@@ -2744,6 +2977,7 @@
      BOOT & PWA SERVICE WORKER REGISTRATION
   ========================================================= */
   function boot() {
+    applyTheme();
     const importedCount = checkAndImportSharedMission();
     const importedFriend = checkAndImportSharedScore();
 

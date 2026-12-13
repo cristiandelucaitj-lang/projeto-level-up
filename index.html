@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#6C3CE9" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#6C3CE9" id="meta-theme-color" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Level Up" />
@@ -121,12 +122,12 @@
               <div class="field-group">
                 <label for="onboarding-time" class="field-label">Seus lembretes diários (pode salvar vários!)</label>
 
-                <div class="strategy-tip">
-                  <div class="strategy-tip-title">💡 Segredo da fluência: só 5 minutos por dia!</div>
+                <details class="tip-accordion">
+                  <summary>💡 Por que 5 minutos por dia funciona? <span>Ver dica</span></summary>
                   <p>
-                    Escolha momentos estratégicos da sua rotina, como ao acordar, no intervalo da escola ou do trabalho, ou à noite. A <strong>repetição espaçada</strong> é o caminho mais natural para a fluência, igual uma criança que escuta pai e mãe todos os dias. E tem mais: <strong>cada desafio dos flashcards guarda uma surpresa no final! 🎁</strong>
+                    A <strong>repetição espaçada</strong> faz seu cérebro aprender naturalmente, como uma criança que escuta todo dia. Escolha horários fáceis (ao acordar, intervalo ou à noite). Cada desafio guarda uma surpresa no final! 🎁
                   </p>
-                </div>
+                </details>
 
                 <div class="reminder-editor">
                   <input type="hidden" id="onboarding-reminder-edit-id" value="" />
@@ -320,6 +321,10 @@
 
               <!-- Action Buttons on Completion -->
               <div class="complete-actions">
+                <button type="button" id="btn-unlock-extra" class="btn btn-orange btn-block hidden">
+                  🔓 Fazer +2 frases novas hoje
+                </button>
+                <p id="extra-pace-note" class="extra-pace-note hidden"></p>
                 <button type="button" id="btn-repeat-today" class="btn btn-primary btn-block">
                   🔁 Repetir lições de hoje
                 </button>
@@ -360,12 +365,54 @@
                 <input id="profile-name" type="text" class="text-input" maxlength="28" required />
               </div>
 
+              <div class="field-group">
+                <label class="field-label">Ritmo diário de frases novas</label>
+                <div id="pace-picker" class="pace-picker" role="radiogroup" aria-label="Escolha seu ritmo diário">
+                  <button type="button" class="pace-chip" data-pace="2">
+                    <strong>🌱 2/dia</strong>
+                    <small>Recomendado</small>
+                  </button>
+                  <button type="button" class="pace-chip" data-pace="3">
+                    <strong>⚡ 3/dia</strong>
+                    <small>Animado</small>
+                  </button>
+                  <button type="button" class="pace-chip" data-pace="4">
+                    <strong>🔥 4/dia</strong>
+                    <small>Intenso</small>
+                  </button>
+                </div>
+                <p class="field-hint">
+                  2 frases novas por dia é o ritmo mais saudável na repetição espaçada para fixar sem acumular revisões.
+                </p>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label">Aparência do app</label>
+                <div id="theme-picker" class="pace-picker" role="radiogroup" aria-label="Escolha o tema visual">
+                  <button type="button" class="pace-chip theme-chip" data-theme-val="auto">
+                    <strong>📱 Auto</strong>
+                    <small>Do celular</small>
+                  </button>
+                  <button type="button" class="pace-chip theme-chip" data-theme-val="light">
+                    <strong>☀️ Claro</strong>
+                    <small>Luminoso</small>
+                  </button>
+                  <button type="button" class="pace-chip theme-chip" data-theme-val="dark">
+                    <strong>🌙 Escuro</strong>
+                    <small>Noturno</small>
+                  </button>
+                </div>
+              </div>
+
               <div id="profile-reminders-section" class="field-group">
                 <label for="profile-time" class="field-label">Meus lembretes salvos</label>
 
-                <div class="strategy-tip strategy-tip-compact">
-                  💡 <strong>5 minutos por dia</strong> em momentos estratégicos (ao acordar, intervalo da escola/trabalho ou à noite): a repetição espaçada leva à fluência de forma natural, e cada desafio tem uma <strong>surpresa no fim! 🎁</strong>
-                </div>
+                <details class="tip-accordion">
+                  <summary>💡 Dica dos 5 minutos por dia <span>Ver</span></summary>
+                  <p>
+                    Encaixe lembretes ao acordar, no intervalo ou à noite. A repetição espaçada leva à fluência de forma natural, e cada desafio tem uma surpresa no fim! 🎁
+                  </p>
+                </details>
 
                 <div class="reminder-editor">
                   <input type="hidden" id="profile-reminder-edit-id" value="" />
@@ -421,7 +468,7 @@
                 </div>
               </div>
               <p class="lb-hint">
-                Como o app é 100% privado no seu celular, para aparecer no ranking dos amigos basta enviar seu link de placar no grupo do WhatsApp. Quando eles clicarem, seu progresso atualiza na hora!
+                Envie seu link no WhatsApp da família. Quem clicar atualiza seu placar no ranking na hora!
               </p>
               <div class="lb-share-actions">
                 <button type="button" id="btn-share-score-wa" class="btn btn-whatsapp btn-block">
@@ -494,7 +541,7 @@
 
       <!-- Fixed Footer -->
       <footer class="app-footer">
-        <span>Projeto Level Up <strong id="app-version-label">v1.7</strong> • 100% Local &amp; Privado 🛡️</span>
+        <span>Projeto Level Up <strong id="app-version-label">v1.8</strong> • 100% Local &amp; Privado 🛡️</span>
       </footer>
     </div>
   </div>
@@ -557,6 +604,14 @@
         </button>
 
         <div class="drawer-divider"></div>
+
+        <button type="button" id="menu-item-theme" class="drawer-item">
+          <span id="menu-theme-icon" class="drawer-item-icon" aria-hidden="true">📱</span>
+          <span class="drawer-item-text">
+            <strong>Aparência / Tema</strong>
+            <small id="menu-theme-status">Automático (do celular)</small>
+          </span>
+        </button>
 
         <button type="button" id="menu-item-sfx" class="drawer-item">
           <span id="menu-sfx-icon" class="drawer-item-icon" aria-hidden="true">🔔</span>
@@ -756,29 +811,30 @@
   </div>
 
   <!-- =========================================================
-       MODAL: NOVIDADES (CLEAN, SEPARADO DO TUTORIAL)
+       MODAL: NOVIDADES (ESTILO STORIES: 1 POR VEZ, LEITURA RÁPIDA)
   ========================================================== -->
   <div id="modal-news" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="news-title">
     <div class="modal-sheet modal-news-sheet">
       <div class="modal-header news-header">
         <div>
-          <h2 id="news-title">Novidades do Level Up ✨</h2>
-          <p class="admin-header-sub">Veja o que acabou de chegar no app</p>
+          <h2 id="news-title">Novidades ✨</h2>
+          <p id="news-step-counter" class="admin-header-sub">1 de 3</p>
         </div>
         <button type="button" class="close-btn close-btn-light" data-close-modal="modal-news" aria-label="Fechar novidades">✕</button>
       </div>
 
       <div class="modal-body news-body">
-        <div id="news-list" class="news-list"></div>
+        <div id="news-progress-bars" class="story-bars" aria-hidden="true"></div>
+        <div id="news-slide-card" class="news-story-card"></div>
 
-        <div class="news-actions">
-          <button type="button" id="btn-news-open-tutorial" class="btn btn-ghost btn-block">
-            📖 Ver tutorial completo
-          </button>
-          <button type="button" id="btn-news-close" class="btn btn-primary btn-block">
-            Entendi, ótimo! 🚀
-          </button>
+        <div class="news-story-nav">
+          <button type="button" id="btn-news-prev" class="btn btn-ghost">← Voltar</button>
+          <button type="button" id="btn-news-next" class="btn btn-primary">Próxima →</button>
         </div>
+
+        <button type="button" id="btn-news-open-tutorial" class="forgot-pin-link news-tutorial-link">
+          📖 Ver guia completo do app
+        </button>
       </div>
     </div>
   </div>
