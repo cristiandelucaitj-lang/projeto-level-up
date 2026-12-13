@@ -8,14 +8,27 @@
 
   const STORAGE_KEY = 'projeto_level_up_state_v1';
   const DEFAULT_PIN = '1234';
-  const TUTORIAL_VERSION = 3;
+  const TUTORIAL_VERSION = 4;
   const AVATARS = ['🚀', '🦁', '🦊', '🐼', '🦄', '🎮', '⚡', '🌟', '🐯', '🦋', '🎧', '⚽'];
 
   const TUTORIAL_WHATS_NEW = [
-    'Instalação no Android melhorada e dica de abrir direto no Chrome ou Safari.',
-    'Seleção automática das vozes em inglês mais naturais disponíveis no aparelho.',
-    'Barra de avatares deslizável e vários lembretes diários com edição.'
+    'Nova voz humana de estúdio em inglês (normal e modo tartaruga) que funciona até offline!',
+    'Frases novas adicionadas pelo Mestre usam automaticamente a melhor voz disponível no celular.',
+    'Instalação no Android melhorada, barra de avatares deslizável e vários lembretes diários.'
   ];
+
+  // Mapa de áudios neurais pré-gravados (em cache offline via Service Worker)
+  const NEURAL_AUDIO_MAP = {
+    "it's okay to eat fish.": { normal: 'audio/m1-1.mp3', slow: 'audio/m1-1-slow.mp3' },
+    'underneath the bridge.': { normal: 'audio/m1-2.mp3', slow: 'audio/m1-2-slow.mp3' },
+    'something in the way.': { normal: 'audio/m1-3.mp3', slow: 'audio/m1-3-slow.mp3' },
+    "and the animals i've trapped.": { normal: 'audio/m1-4.mp3', slow: 'audio/m1-4-slow.mp3' },
+    "and i'm living off of grass.": { normal: 'audio/m1-5.mp3', slow: 'audio/m1-5-slow.mp3' },
+    'have all become my pets.': { normal: 'audio/m1-6.mp3', slow: 'audio/m1-6-slow.mp3' },
+    'tarp has sprung a leak.': { normal: 'audio/m1-7.mp3', slow: 'audio/m1-7-slow.mp3' },
+    "'cause they don't have any feelings.": { normal: 'audio/m1-8.mp3', slow: 'audio/m1-8-slow.mp3' },
+    'and the drippings from my ceiling.': { normal: 'audio/m1-9.mp3', slow: 'audio/m1-9-slow.mp3' }
+  };
 
   const TUTORIAL_STEPS = [
     {
@@ -35,8 +48,8 @@
       title: 'Ouça, Fale e Descubra',
       desc: 'Em cada cartão, tente ler ou lembrar o sentido da frase antes de abrir a resposta.',
       items: [
-        { icon: '🔊', html: '<strong>Ouvir Normal:</strong> pronúncia nativa em inglês americano (<code>en-US</code>) em velocidade normal.' },
-        { icon: '🐢', html: '<strong>Modo Tartaruga:</strong> fala bem devagarinho para pegar cada sílaba com calma.' },
+        { icon: '🔊', html: '<strong>Ouvir Normal:</strong> voz natural em inglês americano (<code>en-US</code>) em velocidade normal, funcionando até sem internet!' },
+        { icon: '🐢', html: '<strong>Modo Tartaruga:</strong> pronúncia bem devagarinho e bem clara para você pegar cada sílaba com calma.' },
         { icon: '👀', html: '<strong>Revelar Dica e Tradução:</strong> mostra como ler a frase em português e o significado dela.' }
       ],
       tip: '🗣️ Tente repetir a frase em voz alta depois de ouvir. Isso ajuda muito a destravar a fala!'
@@ -637,9 +650,10 @@
   }
 
   /* =========================================================
-     WEB SPEECH API (en-US Normal 1.0 & Turtle 0.6)
+     HYBRID AUDIO ENGINE (Neural MP3 Offline + Web Speech Fallback)
   ========================================================= */
   let cachedVoices = [];
+  let activeAudio = null;
 
   function loadVoices() {
     if (!('speechSynthesis' in window)) return;
@@ -697,7 +711,27 @@
     el.btnSpeakSlow.classList.remove('is-speaking');
   }
 
-  function speakPhrase(text, rate, buttonEl) {
+  function stopAllAudio() {
+    if (activeAudio) {
+      try {
+        activeAudio.pause();
+        activeAudio.currentTime = 0;
+      } catch {
+        // Ignore pause errors
+      }
+      activeAudio = null;
+    }
+    if ('speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // Ignore cancel errors
+      }
+    }
+    clearSpeakingButtons();
+  }
+
+  function speakWithWebSpeech(text, rate, buttonEl) {
     if (!('speechSynthesis' in window)) {
       showToast('Seu navegador não suporta leitura de áudio nativa.', 'warn');
       return;
@@ -728,6 +762,48 @@
       clearSpeakingButtons();
       showToast('Não foi possível reproduzir o áudio agora.', 'warn');
     }
+  }
+
+  function speakPhrase(text, rate, buttonEl) {
+    stopAllAudio();
+    const isSlow = rate < 0.85;
+    const normKey = String(text || '').trim().toLowerCase();
+    const neuralEntry = NEURAL_AUDIO_MAP[normKey];
+
+    if (neuralEntry) {
+      const src = isSlow ? neuralEntry.slow : neuralEntry.normal;
+      try {
+        const audio = new Audio(src);
+        activeAudio = audio;
+        let fellBack = false;
+
+        const fallbackToSpeech = () => {
+          if (fellBack) return;
+          fellBack = true;
+          if (activeAudio === audio) activeAudio = null;
+          speakWithWebSpeech(text, rate, buttonEl);
+        };
+
+        audio.onended = () => {
+          if (activeAudio === audio) {
+            activeAudio = null;
+            clearSpeakingButtons();
+          }
+        };
+        audio.onerror = fallbackToSpeech;
+
+        if (buttonEl) buttonEl.classList.add('is-speaking');
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(fallbackToSpeech);
+        }
+        return;
+      } catch {
+        // Fall through to Web Speech API
+      }
+    }
+
+    speakWithWebSpeech(text, rate, buttonEl);
   }
 
   /* =========================================================
@@ -1883,8 +1959,7 @@
   document.querySelectorAll('.srs-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       if (sessionQueue.length === 0) return;
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      clearSpeakingButtons();
+      stopAllAudio();
 
       const rating = btn.getAttribute('data-rating');
       const cardId = sessionQueue[0];

@@ -21,7 +21,9 @@ https://cristiandelucaitj-lang.github.io/projeto-level-up/
    - Dica estratégica de 5 minutos por dia e repetição espaçada.
 2. **Área de Missão sem Spoilers:**
    - Exibe apenas cartões liberados até o dia atual da missão e agendados para hoje.
-   - Botões de áudio em inglês (`en-US`): **Ouvir Normal 🔊** (`rate: 1.0`) e **Modo Tartaruga 🐢** (`rate: 0.6`).
+   - Botões de áudio em inglês (`en-US`): **Ouvir Normal 🔊** e **Modo Tartaruga 🐢** com sistema híbrido:
+     - **Voz neural de estúdio (`audio/*.mp3`)** em velocidade normal e lenta nativa, salva no cache offline do celular pelo Service Worker.
+     - **Fallback automático (Web Speech API)** para frases novas cadastradas manualmente pelo Mestre, priorizando vozes naturais online e caindo para a voz local do celular quando offline.
    - Botão **Revelar Dica e Tradução 👀** com pronúncia escrita e tradução em português.
    - Tela comemorativa com confetes ao zerar o dia: *"Missão cumprida por hoje! Volte amanhã 🚀"*.
 3. **Repetição Espaçada (SRS):**
@@ -54,7 +56,8 @@ Sempre que qualquer mudança ou nova funcionalidade for feita neste projeto, seg
 - `styles.css`: tema gamificado (roxo, verde-água e laranja), animações e layout responsivo.
 - `app.js`: lógica completa de estado local, repetição espaçada, voz `en-US`, `.ics`, PIN, CRUD e compartilhamento via WhatsApp.
 - `manifest.webmanifest`: metadados e ícones do PWA.
-- `sw.js`: Service Worker em modo network-first para atualização automática e uso offline.
+- `sw.js`: Service Worker (network-first para código do app e cache-first para áudios neurais e ícones).
+- `audio/`: áudios MP3 em inglês americano com voz neural (`en-US-AvaMultilingualNeural`, normal e modo tartaruga).
 - `icons/`: ícones do aplicativo (`icon.svg`, `icon-192.png`, `icon-512.png`).
 
 ---
