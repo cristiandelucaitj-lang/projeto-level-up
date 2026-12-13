@@ -1,4 +1,4 @@
-const CACHE_NAME = 'projeto-level-up-v16';
+const CACHE_NAME = 'projeto-level-up-v17';
 const ASSETS = [
   './',
   './index.html',

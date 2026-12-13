@@ -40,17 +40,18 @@ https://cristiandelucaitj-lang.github.io/projeto-level-up/
 4. **Área do Mestre (`🔒`) protegida por PIN:**
    - PIN padrão inicial: `1234`, com aviso interno incentivando a troca caso desejem evitar spoilers das crianças.
    - Recuperação segura de PIN ("Esqueceu o PIN?") com confirmação para adultos (palavra `MESTRE` + multiplicação) que redefine para `1234` sem apagar progresso ou frases.
-   - **Área do Mestre turbinada em 4 abas:**
+   - **Área do Mestre turbinada com Múltiplas Missões e 4 abas:**
+     - **Seletor e criador de Missões:** crie novas missões (Missão 2, Missão 3...), edite nome/emoji/descrição e vincule frases a cada missão.
      - **Nova:** cadastro individual com botão `🔊 Ouvir teste`, chips de dias rápidos e contador de frases por dia.
-     - **Em Lote (`⚡`):** cole várias frases no formato `Inglês | Pronúncia | Tradução | Dia` (com distribuição automática de 2 frases/dia se omitir o dia).
-     - **Frases:** lista filtrável por dia com `🔊 Ouvir`, `✏️ Editar`, `🗑️ Excluir` e controle do dia atual.
-     - **Enviar:** compartilhamento no WhatsApp, cópia do link e backup em texto de todas as frases.
+     - **Em Lote (`⚡`):** cole várias frases no formato `Inglês | Pronúncia | Tradução | Dia` (com distribuição automática de 2 frases/dia dentro da missão selecionada).
+     - **Frases:** lista filtrável por missão e por dia com `🔊 Ouvir`, `✏️ Editar`, `🗑️ Excluir` e controle do dia atual.
+     - **Enviar:** compartilhamento completo no WhatsApp (`v2`, levando missões e frases preservando o progresso individual), cópia do link e backup em texto.
 5. **Novidades Estilo Stories (1 por vez) e Tutorial Enxuto (`❓` + alerta `!`):**
    - Controlado por `TUTORIAL_VERSION` e `TUTORIAL_WHATS_NEW` em `app.js`.
    - Quando há novidades, o alerta `!` aparece no botão `❓`. Ao tocar, exibe **1 novidade por vez** (estilo Stories com barrinhas de progresso e leitura rápida) e link discreto **"Ver guia completo do app"** abaixo.
    - Dicas educativas usam revelação progressiva (acordeão expansível) e textos curtos escaneáveis.
 6. **Minha Jornada (`🔥`), Tema Visual, Menu Sanduíche (`☰`), Placar (`🏆`) e Sugerir Melhoria (`💡`):**
-   - **Minha Jornada (`🔥` clicável no cabeçalho):** exibe barra de XP e patente, calendário visual dos últimos 7 dias, sequência atual/recorde e cartões de etapas por dia (anti-spoiler para dias futuros e botão `🔁 Praticar` para dias liberados).
+   - **Minha Jornada (`🔥` clicável no cabeçalho):** exibe barra de XP e patente, calendário visual dos últimos 7 dias, sequência atual/recorde, **Missões expansíveis** (clique no nome da missão para ver as etapas por dia, praticar etapas liberadas ou tocar em **`🔓 Desbloquear`** direto em etapas futuras com orientação SRS) e o card de **Próximas Missões** com atalho protegido por PIN para o Mestre cadastrar novas missões.
    - **Modo Escuro nativo (`[data-theme="dark"]` + `color-scheme`):** evita inversões estranhas do navegador do celular e permite escolher **Automático**, **Claro** ou **Escuro** em Configurações.
    - **Cabeçalho enxuto e escalável:** exibe os ícones principais (`🔥`, `🏆`, `❓`) ao lado do menu sanduíche (`☰`), que concentra Perfil e Lembretes, Placar, Tutorial, Sugerir Melhoria, Efeitos Sonoros e Área do Mestre.
    - **Placar da Família e Amigos (`🏆`):** gera XP baseado em sequência, revisões e frases dominadas; permite compartilhar o progresso via link no WhatsApp (`?placar=...`) e importar automaticamente os amigos no ranking local, 100% sem servidor.

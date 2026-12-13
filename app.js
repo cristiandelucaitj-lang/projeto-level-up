@@ -8,8 +8,8 @@
 
   const STORAGE_KEY = 'projeto_level_up_state_v1';
   const DEFAULT_PIN = '1234';
-  const APP_VERSION = 'v2.2';
-  const TUTORIAL_VERSION = 12;
+  const APP_VERSION = 'v2.3';
+  const TUTORIAL_VERSION = 13;
   const AVATARS = ['🚀', '🦁', '🦊', '🐼', '🦄', '🎮', '⚡', '🌟', '🐯', '🦋', '🎧', '⚽'];
   const WEEKDAYS = [
     { idx: 0, short: 'D', name: 'Dom', ics: 'SU' },
@@ -24,14 +24,24 @@
 
   const TUTORIAL_WHATS_NEW = [
     {
-      icon: '🔥',
-      title: 'Chama Clicável: Minha Jornada!',
-      text: 'Toque na chama 🔥 no topo para ver seu calendário dos últimos 7 dias, seu nível e todas as etapas das missões!'
+      icon: '🗺️',
+      title: 'Missões Organizadas na Jornada',
+      text: 'Toque na chama 🔥 para ver cada missão, clicar no nome para abrir as etapas e até desbloquear uma etapa por ali mesmo!'
     },
     {
-      icon: '⚡',
-      title: 'Área do Mestre Mais Fácil',
-      text: 'Agora o organizador pode cadastrar várias frases de uma só vez (em lote), testar o áudio na hora e navegar por abas.'
+      icon: '🚀',
+      title: 'Pronto para Novas Missões',
+      text: 'Agora o Mestre pode criar Missão 2, Missão 3 e muito mais direto pelo app e compartilhar com a família.'
+    }
+  ];
+
+  const DEFAULT_MISSIONS = [
+    {
+      id: 'm1',
+      order: 1,
+      title: 'Missão 1: Debaixo da Ponte',
+      subtitle: 'Frases clássicas para destravar o ouvido',
+      emoji: '🎸'
     }
   ];
 
@@ -230,7 +240,8 @@
       },
       missionStartDate: getTodayISO(),
       adminPin: DEFAULT_PIN,
-      cards: DEFAULT_CARDS.map((c) => ({ ...c })),
+      missions: DEFAULT_MISSIONS.map((m) => ({ ...m })),
+      cards: DEFAULT_CARDS.map((c) => ({ ...c, missionId: 'm1' })),
       unlockedExtraIds: [],
       progress: {},
       friends: [],
@@ -291,12 +302,17 @@
         mergedStats.activeDates = mergedStats.lastActiveDate ? [mergedStats.lastActiveDate] : [];
       }
 
+      const mergedMissions = Array.isArray(parsed.missions) && parsed.missions.length > 0
+        ? parsed.missions.map(sanitizeMission).filter(Boolean)
+        : base.missions;
+
       const merged = {
         profile: mergedProfile,
         missionStartDate: parsed.missionStartDate || base.missionStartDate,
         adminPin: typeof parsed.adminPin === 'string' && /^\d{4}$/.test(parsed.adminPin)
           ? parsed.adminPin
           : DEFAULT_PIN,
+        missions: mergedMissions.length > 0 ? mergedMissions : base.missions,
         cards: Array.isArray(parsed.cards) && parsed.cards.length > 0
           ? parsed.cards.map(sanitizeCard).filter(Boolean)
           : base.cards,
@@ -358,6 +374,19 @@
     };
   }
 
+  function sanitizeMission(m, idx = 0) {
+    if (!m || typeof m !== 'object') return null;
+    const title = String(m.title || '').trim().slice(0, 48);
+    if (!title) return null;
+    return {
+      id: String(m.id || generateId()),
+      order: Math.max(1, parseInt(m.order, 10) || (idx + 1)),
+      title,
+      subtitle: String(m.subtitle || '').trim().slice(0, 74),
+      emoji: String(m.emoji || '🚀').trim().slice(0, 4) || '🚀'
+    };
+  }
+
   function sanitizeCard(c) {
     if (!c || typeof c !== 'object') return null;
     const en = String(c.en || '').trim();
@@ -367,6 +396,7 @@
     if (!en || !pt) return null;
     return {
       id: String(c.id || generateId()),
+      missionId: String(c.missionId || 'm1'),
       en,
       pron: pron || '-',
       pt,
@@ -588,8 +618,9 @@
 
   function buildMissionShareUrl() {
     const compactPayload = {
-      v: 1,
-      c: state.cards.map((c) => [c.id, c.en, c.pron, c.pt, c.day])
+      v: 2,
+      m: (state.missions || DEFAULT_MISSIONS).map((m) => [m.id, m.order, m.title, m.subtitle, m.emoji]),
+      c: state.cards.map((c) => [c.id, c.en, c.pron, c.pt, c.day, c.missionId || 'm1'])
     };
     const encoded = toBase64Url(JSON.stringify(compactPayload));
     const baseUrl = window.location.origin === 'null'
@@ -614,6 +645,17 @@
         return null;
       }
 
+      if (Array.isArray(payload.m) && payload.m.length > 0) {
+        const importedMissions = payload.m
+          .map((item, idx) => Array.isArray(item)
+            ? sanitizeMission({ id: item[0], order: item[1], title: item[2], subtitle: item[3], emoji: item[4] }, idx)
+            : sanitizeMission(item, idx))
+          .filter(Boolean);
+        if (importedMissions.length > 0) {
+          state.missions = importedMissions;
+        }
+      }
+
       const importedCards = payload.c
         .map((item) => {
           if (Array.isArray(item)) {
@@ -622,7 +664,8 @@
               en: item[1],
               pron: item[2],
               pt: item[3],
-              day: item[4]
+              day: item[4],
+              missionId: item[5] || 'm1'
             });
           }
           return sanitizeCard(item);
@@ -1276,6 +1319,7 @@
     journeyMastered: document.getElementById('journey-mastered'),
     journeyStagesProgress: document.getElementById('journey-stages-progress'),
     journeyStagesList: document.getElementById('journey-stages-list'),
+    btnJourneyAddMission: document.getElementById('btn-journey-add-mission'),
 
     // Leaderboard Sub-View
     btnCloseLeaderboard: document.getElementById('btn-close-leaderboard'),
@@ -1369,6 +1413,16 @@
     adminDefaultPinAlert: document.getElementById('admin-default-pin-alert'),
     btnBannerChangePin: document.getElementById('btn-banner-change-pin'),
     btnChangePin: document.getElementById('btn-change-pin'),
+    adminMissionSelect: document.getElementById('admin-mission-select'),
+    btnToggleNewMission: document.getElementById('btn-toggle-new-mission'),
+    btnEditCurrentMission: document.getElementById('btn-edit-current-mission'),
+    missionMetaForm: document.getElementById('mission-meta-form'),
+    missionMetaEditId: document.getElementById('mission-meta-edit-id'),
+    missionMetaEmoji: document.getElementById('mission-meta-emoji'),
+    missionMetaTitle: document.getElementById('mission-meta-title'),
+    missionMetaSub: document.getElementById('mission-meta-sub'),
+    btnCancelMissionMeta: document.getElementById('btn-cancel-mission-meta'),
+    btnSaveMissionMeta: document.getElementById('btn-save-mission-meta'),
     adminTabCount: document.getElementById('admin-tab-count'),
     adminPaneAdd: document.getElementById('admin-pane-add'),
     adminPaneBatch: document.getElementById('admin-pane-batch'),
@@ -1435,6 +1489,9 @@
   let hasAnsweredInThisSession = false;
   let activeSubView = 'mission'; // 'mission' | 'profile' | 'leaderboard' | 'feedback' | 'settings' | 'journey'
   let activeAdminTab = 'add'; // 'add' | 'batch' | 'list' | 'share'
+  let selectedAdminMissionId = (state.missions && state.missions[0] ? state.missions[0].id : 'm1');
+  let openJourneyMissionIds = new Set([(state.missions && state.missions[0] ? state.missions[0].id : 'm1')]);
+  let openNewMissionAfterPin = false;
   let selectedFeedbackCategory = 'Nova ideia ✨';
   let practiceCompletedCount = 0;
   let practiceTotalCount = 0;
@@ -1942,60 +1999,142 @@
       el.journeyWeekDots.appendChild(cell);
     }
 
-    // Group cards by Day into anti-spoiler Stage Cards
-    const daysMap = new Map();
-    state.cards.forEach((card) => {
-      if (!daysMap.has(card.day)) daysMap.set(card.day, []);
-      daysMap.get(card.day).push(card);
-    });
-
-    const sortedDays = [...daysMap.keys()].sort((a, b) => a - b);
+    // Group cards by Mission, then by Day (Expandable Mission Cards + Direct Stage Unlock!)
     const unlockedTotal = state.cards.filter(isCardUnlocked).length;
     el.journeyStagesProgress.textContent = `${unlockedTotal} de ${state.cards.length} frases liberadas`;
 
     el.journeyStagesList.innerHTML = '';
-    sortedDays.forEach((dayNum) => {
-      const dayCards = daysMap.get(dayNum);
-      const unlockedDayCards = dayCards.filter(isCardUnlocked);
-      const isLocked = unlockedDayCards.length === 0;
+    const sortedMissions = [...(state.missions || DEFAULT_MISSIONS)].sort((a, b) => a.order - b.order);
 
-      const cardEl = document.createElement('div');
-      if (isLocked) {
-        cardEl.className = 'stage-card stage-locked';
-        cardEl.innerHTML = `
-          <div class="stage-top">
-            <span class="stage-title">🔒 Etapa Dia ${dayNum}</span>
-            <span class="stage-badge is-locked">Surpresa bloqueada</span>
-          </div>
-          <div class="stage-meta">
-            <span>${dayCards.length} ${dayCards.length === 1 ? 'frase guardada' : 'frases guardadas'}</span>
-            <span>Volte nos próximos dias ✨</span>
-          </div>
-        `;
-      } else {
-        const practiced = unlockedDayCards.filter((c) => state.progress[c.id] && state.progress[c.id].lastReviewedDate).length;
-        const mastered = unlockedDayCards.filter((c) => state.progress[c.id] && state.progress[c.id].mastered).length;
-        const allDone = practiced === dayCards.length;
-        const allMastered = mastered === dayCards.length;
+    sortedMissions.forEach((mission) => {
+      const missionCards = state.cards.filter((c) => (c.missionId || 'm1') === mission.id);
+      const unlockedInMission = missionCards.filter(isCardUnlocked);
+      const masteredInMission = missionCards.filter((c) => state.progress[c.id] && state.progress[c.id].mastered);
+      const isOpen = openJourneyMissionIds.has(mission.id);
 
-        const badgeText = allMastered ? 'Dominado ⭐' : allDone ? 'Concluído ✅' : 'Em andamento 🎯';
-        cardEl.className = `stage-card${allDone ? ' stage-done' : ''}`;
-        cardEl.innerHTML = `
-          <div class="stage-top">
-            <span class="stage-title">🚀 Etapa Dia ${dayNum}</span>
-            <span class="stage-badge${allDone ? ' is-done' : ''}">${badgeText}</span>
-          </div>
-          <div class="stage-meta">
-            <span>${practiced}/${dayCards.length} praticadas • ⭐ ${mastered} dom.</span>
-            <button type="button" class="btn-link-sm stage-practice-btn">🔁 Praticar</button>
-          </div>
-        `;
-        cardEl.querySelector('.stage-practice-btn').addEventListener('click', () => {
-          startRepeatSpecificDay(dayNum, unlockedDayCards.map((c) => c.id));
-        });
+      const acc = document.createElement('div');
+      acc.className = `mission-accordion${isOpen ? ' is-open' : ''}`;
+
+      const headBtn = document.createElement('button');
+      headBtn.type = 'button';
+      headBtn.className = 'mission-acc-head';
+      headBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      headBtn.innerHTML = `
+        <span class="mission-acc-emoji" aria-hidden="true"></span>
+        <span class="mission-acc-info">
+          <span class="mission-acc-title"></span>
+          <span class="mission-acc-sub"></span>
+          <span class="mission-acc-meta"></span>
+        </span>
+        <span class="mission-acc-chevron" aria-hidden="true">▾</span>
+      `;
+      headBtn.querySelector('.mission-acc-emoji').textContent = mission.emoji || '🚀';
+      headBtn.querySelector('.mission-acc-title').textContent = mission.title;
+      headBtn.querySelector('.mission-acc-sub').textContent = mission.subtitle || 'Toque para ver as etapas';
+      headBtn.querySelector('.mission-acc-meta').textContent = missionCards.length === 0
+        ? 'Em preparação (nenhuma frase ainda)'
+        : `${unlockedInMission.length}/${missionCards.length} liberadas • ⭐ ${masteredInMission.length} dominadas`;
+
+      headBtn.addEventListener('click', () => {
+        if (openJourneyMissionIds.has(mission.id)) {
+          openJourneyMissionIds.delete(mission.id);
+        } else {
+          openJourneyMissionIds.add(mission.id);
+        }
+        renderJourneyView();
+      });
+
+      acc.appendChild(headBtn);
+
+      if (isOpen) {
+        const body = document.createElement('div');
+        body.className = 'mission-acc-body';
+
+        if (missionCards.length === 0) {
+          body.innerHTML = '<div class="empty-list">Esta missão ainda não tem frases cadastradas.</div>';
+        } else {
+          const daysMap = new Map();
+          missionCards.forEach((card) => {
+            if (!daysMap.has(card.day)) daysMap.set(card.day, []);
+            daysMap.get(card.day).push(card);
+          });
+
+          const sortedDays = [...daysMap.keys()].sort((a, b) => a - b);
+          sortedDays.forEach((dayNum) => {
+            const dayCards = daysMap.get(dayNum);
+            const unlockedDayCards = dayCards.filter(isCardUnlocked);
+            const isLocked = unlockedDayCards.length === 0;
+
+            const cardEl = document.createElement('div');
+            if (isLocked) {
+              cardEl.className = 'stage-card stage-locked';
+              cardEl.innerHTML = `
+                <div class="stage-top">
+                  <span class="stage-title">🔒 Etapa Dia ${dayNum}</span>
+                  <span class="stage-badge is-locked">${dayCards.length} ${dayCards.length === 1 ? 'frase' : 'frases'}</span>
+                </div>
+                <div class="stage-meta">
+                  <span>Surpresa guardada</span>
+                  <button type="button" class="btn-unlock-stage">🔓 Desbloquear</button>
+                </div>
+              `;
+              cardEl.querySelector('.btn-unlock-stage').addEventListener('click', () => {
+                unlockStageFromJourney(mission.title, dayNum, dayCards);
+              });
+            } else {
+              const practiced = unlockedDayCards.filter((c) => state.progress[c.id] && state.progress[c.id].lastReviewedDate).length;
+              const mastered = unlockedDayCards.filter((c) => state.progress[c.id] && state.progress[c.id].mastered).length;
+              const allDone = practiced === dayCards.length;
+              const allMastered = mastered === dayCards.length;
+
+              const badgeText = allMastered ? 'Dominado ⭐' : allDone ? 'Concluído ✅' : 'Em andamento 🎯';
+              cardEl.className = `stage-card${allDone ? ' stage-done' : ''}`;
+              cardEl.innerHTML = `
+                <div class="stage-top">
+                  <span class="stage-title">🚀 Etapa Dia ${dayNum}</span>
+                  <span class="stage-badge${allDone ? ' is-done' : ''}">${badgeText}</span>
+                </div>
+                <div class="stage-meta">
+                  <span>${practiced}/${dayCards.length} praticadas • ⭐ ${mastered} dom.</span>
+                  <button type="button" class="btn-link-sm stage-practice-btn">🔁 Praticar</button>
+                </div>
+              `;
+              cardEl.querySelector('.stage-practice-btn').addEventListener('click', () => {
+                startRepeatSpecificDay(dayNum, unlockedDayCards.map((c) => c.id));
+              });
+            }
+            body.appendChild(cardEl);
+          });
+        }
+        acc.appendChild(body);
       }
-      el.journeyStagesList.appendChild(cardEl);
+
+      el.journeyStagesList.appendChild(acc);
     });
+  }
+
+  function unlockStageFromJourney(missionTitle, dayNum, dayCards) {
+    if ((state.stats.extraUnlockedToday || 0) >= 2) {
+      const ok = window.confirm(
+        `🧠 Dica de repetição espaçada: você já desbloqueou frases extras hoje! Descansar e voltar amanhã fixa melhor.\n\nQuer desbloquear a Etapa Dia ${dayNum} (${dayCards.length} frases) mesmo assim?`
+      );
+      if (!ok) return;
+    }
+
+    if (!Array.isArray(state.unlockedExtraIds)) state.unlockedExtraIds = [];
+    dayCards.forEach((c) => {
+      if (!state.unlockedExtraIds.includes(c.id)) {
+        state.unlockedExtraIds.push(c.id);
+      }
+    });
+    state.stats.extraUnlockedToday = (state.stats.extraUnlockedToday || 0) + dayCards.length;
+    saveState();
+
+    isPracticeMode = false;
+    celebrationFired = false;
+    buildDueQueue();
+    navigateToSubView('mission');
+    showToast(`🔓 Etapa Dia ${dayNum} (${missionTitle}) desbloqueada! Bons estudos 🚀`, 'success');
   }
 
   function startRepeatSpecificDay(dayNum, cardIds) {
@@ -2616,8 +2755,10 @@
 
     if (pinMode === 'verify') {
       if (pinBuffer === (state.adminPin || DEFAULT_PIN)) {
+        const shouldOpenNew = openNewMissionAfterPin;
+        openNewMissionAfterPin = false;
         closeModal(el.modalPin);
-        openAdminModal();
+        openAdminModal(shouldOpenNew);
       } else {
         shakePinError('PIN incorreto. Tente novamente.');
       }
@@ -2706,26 +2847,77 @@
     el.adminPaneShare.classList.toggle('hidden', tabName !== 'share');
   }
 
+  function getCardsForSelectedAdminMission() {
+    return state.cards.filter((c) => (c.missionId || 'm1') === selectedAdminMissionId);
+  }
+
+  function renderAdminMissionSelector() {
+    const missions = [...(state.missions || DEFAULT_MISSIONS)].sort((a, b) => a.order - b.order);
+    if (!missions.some((m) => m.id === selectedAdminMissionId)) {
+      selectedAdminMissionId = missions[0].id;
+    }
+
+    el.adminMissionSelect.innerHTML = '';
+    missions.forEach((m) => {
+      const count = state.cards.filter((c) => (c.missionId || 'm1') === m.id).length;
+      const opt = document.createElement('option');
+      opt.value = m.id;
+      opt.textContent = `${m.emoji || '🚀'} ${m.title} (${count})`;
+      el.adminMissionSelect.appendChild(opt);
+    });
+    el.adminMissionSelect.value = selectedAdminMissionId;
+  }
+
+  function openMissionMetaForm(editMission = null) {
+    el.missionMetaForm.classList.remove('hidden');
+    if (editMission) {
+      el.missionMetaEditId.value = editMission.id;
+      el.missionMetaEmoji.value = editMission.emoji || '🚀';
+      el.missionMetaTitle.value = editMission.title;
+      el.missionMetaSub.value = editMission.subtitle || '';
+      el.btnSaveMissionMeta.textContent = 'Salvar Alterações';
+    } else {
+      const nextNum = (state.missions || []).length + 1;
+      el.missionMetaEditId.value = '';
+      el.missionMetaEmoji.value = '🎬';
+      el.missionMetaTitle.value = `Missão ${nextNum}: `;
+      el.missionMetaSub.value = '';
+      el.btnSaveMissionMeta.textContent = 'Criar Missão';
+    }
+    el.missionMetaTitle.focus();
+  }
+
+  function closeMissionMetaForm() {
+    el.missionMetaForm.classList.add('hidden');
+  }
+
   function getSuggestedNextDay() {
-    if (state.cards.length === 0) return 1;
-    const maxDay = state.cards.reduce((max, c) => Math.max(max, c.day), 1);
-    const countOnMax = state.cards.filter((c) => c.day === maxDay).length;
+    const missionCards = getCardsForSelectedAdminMission();
+    if (missionCards.length === 0) {
+      if (state.cards.length === 0) return 1;
+      return state.cards.reduce((max, c) => Math.max(max, c.day), 0) + 1;
+    }
+    const maxDay = missionCards.reduce((max, c) => Math.max(max, c.day), 1);
+    const countOnMax = missionCards.filter((c) => c.day === maxDay).length;
     return countOnMax >= 2 ? maxDay + 1 : maxDay;
   }
 
   function updatePhraseDayHint() {
     if (!el.phraseDayHint) return;
     const chosenDay = Math.max(1, parseInt(el.phraseDay.value, 10) || 1);
-    const count = state.cards.filter((c) => c.day === chosenDay).length;
+    const count = getCardsForSelectedAdminMission().filter((c) => c.day === chosenDay).length;
     el.phraseDayHint.textContent = `Dia ${chosenDay}: ${count} ${count === 1 ? 'frase' : 'frases'} (ideal: 2)`;
   }
 
   function renderQuickDayChips() {
     if (!el.adminQuickDays) return;
-    const maxDay = state.cards.reduce((max, c) => Math.max(max, c.day), 1);
+    const missionCards = getCardsForSelectedAdminMission();
+    const baseMax = missionCards.length > 0
+      ? missionCards.reduce((max, c) => Math.max(max, c.day), 1)
+      : Math.max(1, state.cards.reduce((max, c) => Math.max(max, c.day), 0));
     const currentVal = Math.max(1, parseInt(el.phraseDay.value, 10) || 1);
     const daysToShow = [];
-    for (let d = Math.max(1, maxDay - 2); d <= maxDay + 1; d++) {
+    for (let d = Math.max(1, baseMax - 2); d <= baseMax + 1; d++) {
       daysToShow.push(d);
     }
 
@@ -2734,7 +2926,7 @@
       const chip = document.createElement('button');
       chip.type = 'button';
       chip.className = `filter-pill${currentVal === d ? ' active' : ''}`;
-      chip.textContent = d > maxDay ? `+ Dia ${d}` : `Dia ${d}`;
+      chip.textContent = d > baseMax ? `+ Dia ${d}` : `Dia ${d}`;
       chip.addEventListener('click', () => {
         el.phraseDay.value = String(d);
         renderQuickDayChips();
@@ -2751,7 +2943,7 @@
       .filter(Boolean);
 
     let autoDay = getSuggestedNextDay();
-    let countInAutoDay = state.cards.filter((c) => c.day === autoDay).length;
+    let countInAutoDay = getCardsForSelectedAdminMission().filter((c) => c.day === autoDay).length;
     const parsed = [];
 
     lines.forEach((line) => {
@@ -2774,6 +2966,7 @@
 
       parsed.push({
         id: generateId(),
+        missionId: selectedAdminMissionId,
         en,
         pron: pron || '-',
         pt,
@@ -2784,11 +2977,16 @@
     return parsed;
   }
 
-  function openAdminModal() {
+  function openAdminModal(autoNewMission = false) {
+    renderAdminMissionSelector();
+    closeMissionMetaForm();
     resetPhraseForm();
     switchAdminTab('add');
     renderAdminPanel();
     openModal(el.modalAdmin);
+    if (autoNewMission) {
+      openMissionMetaForm(null);
+    }
   }
 
   function resetPhraseForm() {
@@ -2805,20 +3003,22 @@
   }
 
   function renderAdminPanel() {
+    renderAdminMissionSelector();
     const currentDay = getCurrentMissionDay();
+    const missionCards = getCardsForSelectedAdminMission();
     el.adminDefaultPinAlert.classList.toggle('hidden', state.adminPin !== DEFAULT_PIN);
     el.adminCurrentDay.textContent = `Dia ${currentDay}`;
     el.adminDayNumber.textContent = String(currentDay);
     el.adminStartDate.textContent = formatDateBR(state.missionStartDate);
     el.btnDayPrev.disabled = currentDay <= 1;
 
-    el.adminPhraseCount.textContent = String(state.cards.length);
+    el.adminPhraseCount.textContent = String(missionCards.length);
     if (el.adminTabCount) el.adminTabCount.textContent = String(state.cards.length);
     renderQuickDayChips();
     updatePhraseDayHint();
 
-    // Day filters
-    const uniqueDays = [...new Set(state.cards.map((c) => c.day))].sort((a, b) => a - b);
+    // Day filters (for selected mission)
+    const uniqueDays = [...new Set(missionCards.map((c) => c.day))].sort((a, b) => a - b);
     if (adminDayFilter !== 'all' && !uniqueDays.includes(Number(adminDayFilter))) {
       adminDayFilter = 'all';
     }
@@ -2827,7 +3027,7 @@
     const allPill = document.createElement('button');
     allPill.type = 'button';
     allPill.className = `filter-pill${adminDayFilter === 'all' ? ' active' : ''}`;
-    allPill.textContent = `Todos (${state.cards.length})`;
+    allPill.textContent = `Todos (${missionCards.length})`;
     allPill.addEventListener('click', () => {
       adminDayFilter = 'all';
       renderAdminPanel();
@@ -2835,7 +3035,7 @@
     el.adminDayFilters.appendChild(allPill);
 
     uniqueDays.forEach((day) => {
-      const count = state.cards.filter((c) => c.day === day).length;
+      const count = missionCards.filter((c) => c.day === day).length;
       const pill = document.createElement('button');
       pill.type = 'button';
       pill.className = `filter-pill${String(adminDayFilter) === String(day) ? ' active' : ''}`;
@@ -2848,7 +3048,7 @@
     });
 
     // Phrase list
-    const filtered = state.cards
+    const filtered = missionCards
       .filter((c) => adminDayFilter === 'all' || String(c.day) === String(adminDayFilter))
       .sort((a, b) => a.day - b.day);
 
@@ -3101,6 +3301,11 @@
   });
 
   el.btnCloseJourney.addEventListener('click', () => navigateToSubView('mission'));
+
+  el.btnJourneyAddMission.addEventListener('click', () => {
+    openNewMissionAfterPin = true;
+    openPinModal('verify');
+  });
 
   el.btnOpenLeaderboardTop.addEventListener('click', () => {
     if (!state.profile.name) {
@@ -3362,6 +3567,66 @@
     });
   });
 
+  // Admin: Mission Selector & Create/Edit Mission
+  el.adminMissionSelect.addEventListener('change', () => {
+    selectedAdminMissionId = el.adminMissionSelect.value;
+    adminDayFilter = 'all';
+    resetPhraseForm();
+    renderAdminPanel();
+  });
+
+  el.btnToggleNewMission.addEventListener('click', () => {
+    openMissionMetaForm(null);
+  });
+
+  el.btnEditCurrentMission.addEventListener('click', () => {
+    const cur = (state.missions || []).find((m) => m.id === selectedAdminMissionId);
+    if (cur) openMissionMetaForm(cur);
+  });
+
+  el.btnCancelMissionMeta.addEventListener('click', closeMissionMetaForm);
+
+  el.missionMetaForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const editId = el.missionMetaEditId.value.trim();
+    const title = el.missionMetaTitle.value.trim();
+    const subtitle = el.missionMetaSub.value.trim();
+    const emoji = el.missionMetaEmoji.value.trim() || '🚀';
+
+    if (!title) {
+      el.missionMetaTitle.focus();
+      showToast('Digite um nome para a missão! 🗺️', 'warn');
+      return;
+    }
+
+    if (editId) {
+      const idx = state.missions.findIndex((m) => m.id === editId);
+      if (idx !== -1) {
+        state.missions[idx] = { ...state.missions[idx], title, subtitle, emoji };
+        showToast('Missão atualizada! ✏️', 'success');
+      }
+    } else {
+      const nextOrder = state.missions.reduce((max, m) => Math.max(max, m.order || 0), 0) + 1;
+      const newMission = {
+        id: 'm-' + Date.now().toString(36),
+        order: nextOrder,
+        title,
+        subtitle,
+        emoji
+      };
+      state.missions.push(newMission);
+      selectedAdminMissionId = newMission.id;
+      openJourneyMissionIds.add(newMission.id);
+      showToast(`🎉 ${title} criada! Agora adicione as frases dela.`, 'success');
+    }
+
+    saveState();
+    closeMissionMetaForm();
+    resetPhraseForm();
+    renderAdminPanel();
+    renderView();
+  });
+
   // Admin: Tabs, Test Audio, Quick Days, Batch Import & Backup
   document.querySelectorAll('.admin-tab').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -3481,12 +3746,13 @@
     if (editId) {
       const idx = state.cards.findIndex((c) => c.id === editId);
       if (idx !== -1) {
-        state.cards[idx] = { ...state.cards[idx], en, pron, pt, day };
+        state.cards[idx] = { ...state.cards[idx], en, pron, pt, day, missionId: selectedAdminMissionId };
         showToast('Frase atualizada com sucesso! ✏️', 'success');
       }
     } else {
       state.cards.push({
         id: generateId(),
+        missionId: selectedAdminMissionId,
         en,
         pron,
         pt,
@@ -3534,7 +3800,9 @@
     if (!window.confirm('Deseja restaurar as 9 frases originais da Missão 1? Seu progresso nas frases compatíveis será mantido.')) {
       return;
     }
-    state.cards = DEFAULT_CARDS.map((c) => ({ ...c }));
+    state.missions = DEFAULT_MISSIONS.map((m) => ({ ...m }));
+    state.cards = DEFAULT_CARDS.map((c) => ({ ...c, missionId: 'm1' }));
+    selectedAdminMissionId = 'm1';
     saveState();
     sessionQueue = [];
     resetPhraseForm();

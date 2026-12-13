@@ -651,13 +651,27 @@
               </div>
             </div>
 
-            <!-- Etapas por Dia (Anti-Spoiler) -->
+            <!-- Missões Expansíveis (Anti-Spoiler + Desbloqueio por Etapa) -->
             <div class="journey-stages-section">
               <div class="field-label-row">
-                <span class="field-label">🗺️ Etapas da Missão</span>
+                <span class="field-label">🗺️ Missões</span>
                 <span id="journey-stages-progress" class="avatar-scroll-hint">0 de 0 liberadas</span>
               </div>
               <div id="journey-stages-list" class="journey-stages-list"></div>
+
+              <!-- Próximas Missões + Atalho para o Mestre cadastrar -->
+              <div class="next-missions-card">
+                <div class="next-missions-top">
+                  <span class="next-missions-icon" aria-hidden="true">🚀</span>
+                  <div>
+                    <strong>Próximas Missões</strong>
+                    <p>Novas histórias, músicas e desafios vêm aí! Toque abaixo se você é o Mestre para criar a próxima missão.</p>
+                  </div>
+                </div>
+                <button type="button" id="btn-journey-add-mission" class="btn btn-outline-teal btn-sm btn-block">
+                  🔒 Cadastrar Próxima Missão (Mestre)
+                </button>
+              </div>
             </div>
           </div>
         </section>
@@ -665,7 +679,7 @@
 
       <!-- Fixed Footer -->
       <footer class="app-footer">
-        <span>Projeto Level Up <strong id="app-version-label">v2.2</strong> • 100% Local &amp; Privado 🛡️</span>
+        <span>Projeto Level Up <strong id="app-version-label">v2.3</strong> • 100% Local &amp; Privado 🛡️</span>
       </footer>
     </div>
   </div>
@@ -850,6 +864,32 @@
               Trocar PIN
             </button>
           </div>
+        </section>
+
+        <!-- Seletor de Missão Ativa no Estúdio do Mestre -->
+        <section class="admin-card mission-selector-card">
+          <div class="field-label-row">
+            <label for="admin-mission-select" class="field-label">🗺️ Missão selecionada</label>
+            <button type="button" id="btn-toggle-new-mission" class="btn-inline-audio">➕ Nova Missão</button>
+          </div>
+          <div class="mission-select-row">
+            <select id="admin-mission-select" class="text-input mission-select"></select>
+            <button type="button" id="btn-edit-current-mission" class="rem-icon-btn rem-edit-btn" title="Renomear esta missão" aria-label="Editar missão">✏️</button>
+          </div>
+
+          <!-- Mini formulário de criar/editar missão -->
+          <form id="mission-meta-form" class="mission-meta-form hidden">
+            <input type="hidden" id="mission-meta-edit-id" value="" />
+            <div class="reminder-inputs-row">
+              <input id="mission-meta-emoji" type="text" class="text-input mission-emoji-input" value="🎬" maxlength="4" aria-label="Emoji da missão" />
+              <input id="mission-meta-title" type="text" class="text-input" placeholder="Ex: Missão 2: Viagem" maxlength="44" required />
+            </div>
+            <input id="mission-meta-sub" type="text" class="text-input" placeholder="Descrição curta (ex: Frases no aeroporto)" maxlength="70" />
+            <div class="reminder-editor-actions">
+              <button type="button" id="btn-cancel-mission-meta" class="btn btn-ghost btn-sm">Cancelar</button>
+              <button type="submit" id="btn-save-mission-meta" class="btn btn-teal btn-sm">Salvar Missão</button>
+            </div>
+          </form>
         </section>
 
         <!-- Abas Organizadas da Área do Mestre -->
