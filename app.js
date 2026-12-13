@@ -8,12 +8,14 @@
 
   const STORAGE_KEY = 'projeto_level_up_state_v1';
   const DEFAULT_PIN = '1234';
-  const TUTORIAL_VERSION = 5;
+  const TUTORIAL_VERSION = 6;
   const AVATARS = ['🚀', '🦁', '🦊', '🐼', '🦄', '🎮', '⚡', '🌟', '🐯', '🦋', '🎧', '⚽'];
 
   const TUTORIAL_WHATS_NEW = [
-    'Voz neural natural online (sem ocupar espaço no celular) com modo offline automático se a internet cair.',
-    'Instalação no Android melhorada, barra de avatares deslizável e vários lembretes diários.'
+    { icon: '🔁', text: 'Novo botão "Repetir lições de hoje" para treinar de novo quando quiser após concluir a missão.' },
+    { icon: '📈', text: 'Painel de evolução na tela final mostrando seu progresso em cada frase liberada até hoje.' },
+    { icon: '⏰', text: 'Botão "Ver lembretes" abrindo direto seus horários salvos para visualizar, editar ou adicionar novos.' },
+    { icon: '📱', text: 'Cabeçalho e rodapé agora ficam fixos na tela, deixando a navegação muito mais confortável.' }
   ];
 
   // Mapa de áudios neurais reproduzidos sob demanda online (com fallback offline automático)
@@ -34,11 +36,10 @@
       icon: '🚀',
       title: 'Missões Diárias sem Spoilers!',
       desc: 'A família toda aprende inglês junta em apenas 5 minutinhos por dia, sem precisar criar conta nem cadastro em lugar nenhum.',
-      showWhatsNew: true,
       items: [
         { icon: '🔒', html: '<strong>Tudo fica só no seu celular:</strong> seu nome, avatar, sequência e progresso são salvos apenas neste aparelho.' },
         { icon: '🎁', html: '<strong>Surpresa no final de cada desafio:</strong> só aparecem as frases liberadas até hoje. Os próximos dias continuam guardados!' },
-        { icon: '⏰', html: '<strong>Vários lembretes no dia:</strong> toque no seu nome no topo para criar, editar ou baixar seus horários estratégicos (ao acordar, intervalo da escola ou trabalho, ou à noite).' }
+        { icon: '⏰', html: '<strong>Vários lembretes no dia:</strong> toque no seu nome no topo (ou em "Ver lembretes") para criar, editar ou baixar seus horários estratégicos.' }
       ],
       tip: '💡 Praticar um pouquinho todos os dias funciona como uma criança que escuta pai e mãe diariamente: o inglês entra de forma natural!'
     },
@@ -63,7 +64,7 @@
         { icon: '🤔', html: '<strong>Deu uma travada:</strong> volta AMANHÃ (+1 dia) para fixar bem.' },
         { icon: '😎', html: '<strong>Moleza!:</strong> volta em 2, 4, 7 e depois 15 dias, até virar frase <strong>Dominada ⭐</strong>!' }
       ],
-      tip: '🏆 Quando terminar os cartões de hoje, você cumpre a missão e mantém sua sequência 🔥 acesa!'
+      tip: '🏆 Ao zerar o dia, você vê seu painel de evolução e ainda pode tocar em "Repetir lições de hoje" para treinar mais!'
     },
     {
       icon: '📱',
@@ -994,7 +995,9 @@
     progressBarFill: document.getElementById('progress-bar-fill'),
     progressLabel: document.getElementById('progress-label'),
 
-    // Flashcard
+    // Flashcard & Practice Banner
+    practiceBanner: document.getElementById('practice-banner'),
+    btnExitPractice: document.getElementById('btn-exit-practice'),
     missionArena: document.getElementById('mission-arena'),
     flashcard: document.getElementById('flashcard'),
     cardCounter: document.getElementById('card-counter'),
@@ -1009,20 +1012,28 @@
     cardTranslation: document.getElementById('card-translation'),
     srsEasySub: document.getElementById('srs-easy-sub'),
 
-    // Celebration
+    // Celebration & Progress
     missionComplete: document.getElementById('mission-complete'),
     completeSubtitle: document.getElementById('complete-subtitle'),
     completeStreak: document.getElementById('complete-streak'),
     completeReviewed: document.getElementById('complete-reviewed'),
     completeMastered: document.getElementById('complete-mastered'),
-    completeReminderTime: document.getElementById('complete-reminder-time'),
-    btnCompleteIcs: document.getElementById('btn-complete-ics'),
+    completeDayNum: document.getElementById('complete-day-num'),
+    completeUnlockedRatio: document.getElementById('complete-unlocked-ratio'),
+    statLearningCount: document.getElementById('stat-learning-count'),
+    statStrongCount: document.getElementById('stat-strong-count'),
+    statMasteredCount: document.getElementById('stat-mastered-count'),
+    completePhrasesList: document.getElementById('complete-phrases-list'),
+    btnRepeatToday: document.getElementById('btn-repeat-today'),
+    btnViewReminders: document.getElementById('btn-view-reminders'),
+    completeReminderCount: document.getElementById('complete-reminder-count'),
 
     // Profile Modal
     modalProfile: document.getElementById('modal-profile'),
     profileForm: document.getElementById('profile-form'),
     profileAvatars: document.getElementById('profile-avatars'),
     profileName: document.getElementById('profile-name'),
+    profileRemindersSection: document.getElementById('profile-reminders-section'),
     profileTime: document.getElementById('profile-time'),
     profileReminderEditId: document.getElementById('profile-reminder-edit-id'),
     profileReminderLabel: document.getElementById('profile-reminder-label'),
@@ -1073,6 +1084,12 @@
     adminPhraseList: document.getElementById('admin-phrase-list'),
     btnResetMission: document.getElementById('btn-reset-mission'),
 
+    // News Modal (separate from tutorial)
+    modalNews: document.getElementById('modal-news'),
+    newsList: document.getElementById('news-list'),
+    btnNewsOpenTutorial: document.getElementById('btn-news-open-tutorial'),
+    btnNewsClose: document.getElementById('btn-news-close'),
+
     // Tutorial Modal
     modalTutorial: document.getElementById('modal-tutorial'),
     tutorialStepCounter: document.getElementById('tutorial-step-counter'),
@@ -1087,6 +1104,9 @@
   ========================================================= */
   let state = loadState();
   let sessionQueue = [];
+  let isPracticeMode = false;
+  let practiceCompletedCount = 0;
+  let practiceTotalCount = 0;
   let selectedOnboardingAvatar = state.profile.avatar || '🚀';
   let selectedProfileAvatar = state.profile.avatar || '🚀';
   let celebrationFired = false;
@@ -1214,7 +1234,7 @@
         if (refs.editId.value === rem.id) resetReminderEditor(scope);
         renderRemindersList('onboarding');
         renderRemindersList('profile');
-        el.completeReminderTime.textContent = formatRemindersSummary(state.profile.reminders);
+        updateReminderCountUI();
         showToast('Lembrete removido.', 'info');
       });
 
@@ -1259,7 +1279,7 @@
     resetReminderEditor(scope);
     renderRemindersList('onboarding');
     renderRemindersList('profile');
-    el.completeReminderTime.textContent = formatRemindersSummary(state.profile.reminders);
+    updateReminderCountUI();
   }
 
   function addPresetReminder(scope, time, label) {
@@ -1276,8 +1296,14 @@
     saveState();
     renderRemindersList('onboarding');
     renderRemindersList('profile');
-    el.completeReminderTime.textContent = formatRemindersSummary(state.profile.reminders);
+    updateReminderCountUI();
     showToast(`Lembrete "${label}" (${time}) adicionado! ⏰`, 'success');
+  }
+
+  function updateReminderCountUI() {
+    if (el.completeReminderCount) {
+      el.completeReminderCount.textContent = String((state.profile.reminders || []).length);
+    }
   }
 
   /* =========================================================
@@ -1315,7 +1341,9 @@
     el.viewApp.classList.remove('hidden');
 
     ensureTodayStats();
-    buildDueQueue();
+    if (!isPracticeMode) {
+      buildDueQueue();
+    }
     renderHeaderAndStrip();
     renderMissionArea();
   }
@@ -1334,6 +1362,14 @@
     el.missionDayBadge.textContent = `🎯 Dia ${currentDay} da Missão`;
     el.masteredBadge.textContent = `⭐ ${masteredCount} ${masteredCount === 1 ? 'dominado' : 'dominados'}`;
 
+    if (isPracticeMode) {
+      const pct = practiceTotalCount === 0 ? 100 : Math.round((practiceCompletedCount / practiceTotalCount) * 100);
+      el.progressBarFill.style.width = `${pct}%`;
+      el.progressBarTrack.setAttribute('aria-valuenow', String(pct));
+      el.progressLabel.textContent = `Treino ${practiceCompletedCount} de ${practiceTotalCount}`;
+      return;
+    }
+
     // Progress bar for today's mission
     const validIds = new Set(state.cards.map((c) => c.id));
     const doneToday = (state.stats.completedCardsToday || []).filter((id) => validIds.has(id)).length;
@@ -1348,8 +1384,82 @@
       : `${doneToday} de ${totalToday} hoje`;
   }
 
+  function formatNextReviewLabel(nextReviewDate) {
+    if (!nextReviewDate) return 'Pendente hoje';
+    const today = getTodayISO();
+    const days = diffDays(today, nextReviewDate);
+    if (days <= 0) return 'Para revisar hoje';
+    if (days === 1) return 'Volta amanhã';
+    return `Volta em ${days} dias`;
+  }
+
+  function renderCompleteProgress() {
+    const currentDay = getCurrentMissionDay();
+    const unlockedCards = state.cards
+      .filter((c) => c.day <= currentDay)
+      .sort((a, b) => a.day - b.day);
+
+    let learning = 0;
+    let strong = 0;
+    let mastered = 0;
+
+    unlockedCards.forEach((card) => {
+      const prog = state.progress[card.id];
+      if (prog && prog.mastered) {
+        mastered += 1;
+      } else if (prog && prog.level >= 2) {
+        strong += 1;
+      } else {
+        learning += 1;
+      }
+    });
+
+    el.completeDayNum.textContent = String(currentDay);
+    el.completeUnlockedRatio.textContent = `${unlockedCards.length} ${unlockedCards.length === 1 ? 'frase liberada' : 'frases liberadas'}`;
+    el.statLearningCount.textContent = String(learning);
+    el.statStrongCount.textContent = String(strong);
+    el.statMasteredCount.textContent = String(mastered);
+    updateReminderCountUI();
+
+    el.btnRepeatToday.disabled = unlockedCards.length === 0;
+
+    el.completePhrasesList.innerHTML = '';
+    unlockedCards.forEach((card) => {
+      const prog = state.progress[card.id] || { level: 0, mastered: false, nextReviewDate: null };
+      const levelInfo = getLevelLabel(prog);
+
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'complete-phrase-row';
+      row.title = 'Toque para ouvir a pronúncia';
+      row.innerHTML = `
+        <span class="complete-phrase-text">
+          <span class="complete-phrase-en"></span>
+          <span class="complete-phrase-next"></span>
+        </span>
+        <span class="complete-phrase-badge${prog.mastered ? ' is-mastered' : ''}"></span>
+      `;
+      row.querySelector('.complete-phrase-en').textContent = `🔊 ${card.en}`;
+      row.querySelector('.complete-phrase-next').textContent = formatNextReviewLabel(prog.nextReviewDate);
+      row.querySelector('.complete-phrase-badge').textContent = levelInfo.text;
+      row.addEventListener('click', () => {
+        speakPhrase(card.en, 1.0, null);
+      });
+      el.completePhrasesList.appendChild(row);
+    });
+  }
+
   function renderMissionArea() {
+    el.practiceBanner.classList.toggle('hidden', !isPracticeMode);
+
     if (sessionQueue.length === 0) {
+      if (isPracticeMode) {
+        isPracticeMode = false;
+        el.practiceBanner.classList.add('hidden');
+        renderHeaderAndStrip();
+        showToast('🎉 Treino extra concluído! Mandou muito bem!', 'success');
+      }
+
       el.missionArena.classList.add('hidden');
       el.missionComplete.classList.remove('hidden');
 
@@ -1358,7 +1468,7 @@
       el.completeStreak.textContent = String(state.stats.streak || 0);
       el.completeReviewed.textContent = String(state.stats.reviewedTodayCount || 0);
       el.completeMastered.textContent = String(masteredCount);
-      el.completeReminderTime.textContent = formatRemindersSummary(state.profile.reminders);
+      renderCompleteProgress();
 
       if (!celebrationFired) {
         celebrationFired = true;
@@ -1369,7 +1479,9 @@
       return;
     }
 
-    celebrationFired = false;
+    if (!isPracticeMode) {
+      celebrationFired = false;
+    }
     el.missionComplete.classList.add('hidden');
     el.missionArena.classList.remove('hidden');
 
@@ -1384,12 +1496,17 @@
     const prog = getCardProgress(card.id);
     const levelInfo = getLevelLabel(prog);
 
-    const validIds = new Set(state.cards.map((c) => c.id));
-    const doneToday = (state.stats.completedCardsToday || []).filter((id) => validIds.has(id)).length;
-    const totalToday = doneToday + sessionQueue.length;
-    const currentIndex = Math.min(doneToday + 1, totalToday);
+    if (isPracticeMode) {
+      const currentIdx = Math.min(practiceCompletedCount + 1, practiceTotalCount);
+      el.cardCounter.textContent = `Treino ${currentIdx} de ${practiceTotalCount}`;
+    } else {
+      const validIds = new Set(state.cards.map((c) => c.id));
+      const doneToday = (state.stats.completedCardsToday || []).filter((id) => validIds.has(id)).length;
+      const totalToday = doneToday + sessionQueue.length;
+      const currentIndex = Math.min(doneToday + 1, totalToday);
+      el.cardCounter.textContent = `Cartão ${currentIndex} de ${totalToday}`;
+    }
 
-    el.cardCounter.textContent = `Cartão ${currentIndex} de ${totalToday}`;
     el.cardLevelBadge.textContent = levelInfo.text;
     el.cardLevelBadge.className = `level-badge ${levelInfo.cls}`.trim();
 
@@ -1397,10 +1514,14 @@
     el.cardPronunciation.textContent = card.pron;
     el.cardTranslation.textContent = card.pt;
 
-    const nextEasyDays = getEasyIntervalDays(prog.level || 0);
-    el.srsEasySub.textContent = nextEasyDays === 15
-      ? '15 dias (Dominado ⭐)'
-      : `Volta em ${nextEasyDays} dias`;
+    if (isPracticeMode) {
+      el.srsEasySub.textContent = 'Mandou bem no treino!';
+    } else {
+      const nextEasyDays = getEasyIntervalDays(prog.level || 0);
+      el.srsEasySub.textContent = nextEasyDays === 15
+        ? '15 dias (Dominado ⭐)'
+        : `Volta em ${nextEasyDays} dias`;
+    }
 
     // Reset reveal state
     el.revealArea.classList.remove('hidden');
@@ -1410,6 +1531,49 @@
     el.flashcard.classList.remove('anim-enter', 'anim-pop', 'anim-wobble');
     void el.flashcard.offsetWidth;
     el.flashcard.classList.add('anim-enter');
+  }
+
+  function startRepeatTodayPractice() {
+    const currentDay = getCurrentMissionDay();
+    const unlockedIds = state.cards
+      .filter((c) => c.day <= currentDay)
+      .sort((a, b) => a.day - b.day)
+      .map((c) => c.id);
+
+    if (unlockedIds.length === 0) {
+      showToast('Ainda não há frases liberadas para repetir.', 'info');
+      return;
+    }
+
+    isPracticeMode = true;
+    sessionQueue = [...unlockedIds];
+    practiceCompletedCount = 0;
+    practiceTotalCount = unlockedIds.length;
+    renderHeaderAndStrip();
+    renderMissionArea();
+    showToast('🔁 Modo treino extra iniciado! Pratique quantas vezes quiser.', 'info');
+  }
+
+  function applyPracticeFeedback(cardId, rating) {
+    if (rating === 'blank') {
+      sessionQueue = sessionQueue.filter((id) => id !== cardId);
+      sessionQueue.push(cardId);
+      playSound('blank');
+      showToast('Sem problemas! Ela volta no fim deste treino 💪', 'warn');
+      return;
+    }
+
+    sessionQueue = sessionQueue.filter((id) => id !== cardId);
+    practiceCompletedCount += 1;
+
+    if (rating === 'easy') {
+      playSound('easy');
+      launchConfetti({ count: 32, originY: 0.65 });
+      showToast('Boa! Mandou super bem no treino 😎', 'success');
+    } else {
+      playSound('stuck');
+      showToast('Ótimo reforço! Seguindo para a próxima 🧠', 'info');
+    }
   }
 
   /* =========================================================
@@ -1432,23 +1596,40 @@
   });
 
   // Close modal when clicking backdrop
-  [el.modalProfile, el.modalPin, el.modalAdmin, el.modalTutorial].forEach((backdrop) => {
+  [el.modalProfile, el.modalPin, el.modalAdmin, el.modalTutorial, el.modalNews].forEach((backdrop) => {
     backdrop.addEventListener('click', (e) => {
       if (e.target === backdrop) closeModal(backdrop);
     });
   });
 
   /* =========================================================
-     GUIDED INTERACTIVE TUTORIAL LOGIC
+     CLEAN NEWS MODAL & GUIDED TUTORIAL LOGIC
   ========================================================= */
+  function markNewsAsSeen() {
+    if ((state.profile.lastSeenTutorialVersion || 0) < TUTORIAL_VERSION) {
+      state.profile.lastSeenTutorialVersion = TUTORIAL_VERSION;
+      saveState();
+    }
+    if (el.tutorialBadge) el.tutorialBadge.classList.add('hidden');
+  }
+
+  function openNewsModal() {
+    el.newsList.innerHTML = '';
+    TUTORIAL_WHATS_NEW.forEach((item) => {
+      const row = document.createElement('div');
+      row.className = 'news-item';
+      row.innerHTML = `<span class="news-item-icon" aria-hidden="true">${item.icon}</span><span></span>`;
+      row.querySelector('span:last-child').textContent = item.text;
+      el.newsList.appendChild(row);
+    });
+    markNewsAsSeen();
+    openModal(el.modalNews);
+  }
+
   function openTutorialModal(startAt = 0) {
     tutorialStepIndex = Math.max(0, Math.min(TUTORIAL_STEPS.length - 1, startAt));
-    if (state.profile.lastSeenTutorialVersion !== TUTORIAL_VERSION) {
-      state.profile.lastSeenTutorialVersion = TUTORIAL_VERSION;
-      state.profile.tutorialSeen = true;
-      saveState();
-      if (el.tutorialBadge) el.tutorialBadge.classList.add('hidden');
-    }
+    state.profile.tutorialSeen = true;
+    markNewsAsSeen();
     renderTutorialStep();
     openModal(el.modalTutorial);
   }
@@ -1466,14 +1647,6 @@
       el.tutorialDots.appendChild(dot);
     }
 
-    const whatsNewHtml = step.showWhatsNew && TUTORIAL_WHATS_NEW.length > 0
-      ? `
-        <div class="tutorial-whats-new">
-          <div class="tutorial-whats-new-title">✨ Novidades desta versão</div>
-          <ul>${TUTORIAL_WHATS_NEW.map((item) => `<li>${item}</li>`).join('')}</ul>
-        </div>`
-      : '';
-
     const itemsHtml = step.items
       .map(
         (it) => `
@@ -1488,7 +1661,6 @@
       <div class="tutorial-icon" aria-hidden="true">${step.icon}</div>
       <h3>${step.title}</h3>
       <p>${step.desc}</p>
-      ${whatsNewHtml}
       <div class="tutorial-list">${itemsHtml}</div>
       <div class="tutorial-tip">${step.tip}</div>
     `;
@@ -1682,6 +1854,7 @@
       closeModal(el.modalProfile);
       closeModal(el.modalAdmin);
       closeModal(el.modalTutorial);
+      closeModal(el.modalNews);
     }
   });
 
@@ -1865,9 +2038,23 @@
     }
   });
 
-  // Tutorial Navigation
+  // News & Tutorial Navigation
   el.btnOpenTutorial.addEventListener('click', () => {
+    const hasNews = (state.profile.lastSeenTutorialVersion || 0) < TUTORIAL_VERSION;
+    if (hasNews) {
+      openNewsModal();
+    } else {
+      openTutorialModal(0);
+    }
+  });
+
+  el.btnNewsOpenTutorial.addEventListener('click', () => {
+    closeModal(el.modalNews);
     openTutorialModal(0);
+  });
+
+  el.btnNewsClose.addEventListener('click', () => {
+    closeModal(el.modalNews);
   });
 
   el.btnTutorialPrev.addEventListener('click', () => {
@@ -1889,7 +2076,7 @@
   });
 
   // Header: Profile Modal
-  el.btnOpenProfile.addEventListener('click', () => {
+  function openProfileModal(focusReminders = false) {
     selectedProfileAvatar = state.profile.avatar || '🚀';
     renderAvatarPicker(el.profileAvatars, selectedProfileAvatar, (emoji) => {
       selectedProfileAvatar = emoji;
@@ -1898,7 +2085,14 @@
     resetReminderEditor('profile');
     renderRemindersList('profile');
     openModal(el.modalProfile);
-  });
+    if (focusReminders && el.profileRemindersSection) {
+      setTimeout(() => {
+        el.profileRemindersSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 120);
+    }
+  }
+
+  el.btnOpenProfile.addEventListener('click', () => openProfileModal(false));
 
   el.btnProfileIcs.addEventListener('click', () => {
     downloadRemindersICS(el.profileName.value.trim(), state.profile.reminders);
@@ -1934,9 +2128,20 @@
     openPinModal('verify');
   });
 
-  // Celebration: Download Reminders (.ics)
-  el.btnCompleteIcs.addEventListener('click', () => {
-    downloadRemindersICS(state.profile.name, state.profile.reminders);
+  // Celebration: Repeat Today's Lessons & View Reminders
+  el.btnRepeatToday.addEventListener('click', startRepeatTodayPractice);
+
+  el.btnExitPractice.addEventListener('click', () => {
+    stopAllAudio();
+    isPracticeMode = false;
+    sessionQueue = [];
+    buildDueQueue();
+    renderHeaderAndStrip();
+    renderMissionArea();
+  });
+
+  el.btnViewReminders.addEventListener('click', () => {
+    openProfileModal(true);
   });
 
   // Flashcard: Audio Buttons (en-US Normal & Turtle)
@@ -1970,7 +2175,11 @@
       el.flashcard.classList.add(rating === 'blank' ? 'anim-wobble' : 'anim-pop');
 
       setTimeout(() => {
-        applyCardFeedback(cardId, rating);
+        if (isPracticeMode) {
+          applyPracticeFeedback(cardId, rating);
+        } else {
+          applyCardFeedback(cardId, rating);
+        }
         renderHeaderAndStrip();
         renderMissionArea();
       }, 210);

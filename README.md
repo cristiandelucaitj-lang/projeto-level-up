@@ -25,7 +25,11 @@ https://cristiandelucaitj-lang.github.io/projeto-level-up/
      - **Online:** reproduz a voz neural de estúdio (`audio/*.mp3`) sob demanda pela internet, sem acumular MP3s no cache do celular.
      - **Offline ou frases novas:** muda automaticamente para a voz nativa do aparelho (`Web Speech API`), garantindo funcionamento mesmo sem internet.
    - Botão **Revelar Dica e Tradução 👀** com pronúncia escrita e tradução em português.
-   - Tela comemorativa com confetes ao zerar o dia: *"Missão cumprida por hoje! Volte amanhã 🚀"*.
+   - Tela comemorativa com confetes ao zerar o dia: *"Missão cumprida por hoje! Volte amanhã 🚀"*, incluindo:
+     - **Painel de evolução (sem spoilers):** resumo das frases liberadas até hoje (Aprendendo, Quase lá e Dominadas), com toque rápido para ouvir a pronúncia e ver quando cada frase volta.
+     - **Botão "🔁 Repetir lições de hoje":** inicia um modo de treino extra com as frases liberadas até hoje sem alterar o agendamento SRS.
+     - **Botão "⏰ Ver lembretes":** abre diretamente a área de lembretes salvos para visualizar, editar, adicionar ou exportar.
+   - **Layout estilo app nativo:** cabeçalho e rodapé fixos na tela, rolando apenas o corpo central.
 3. **Repetição Espaçada (SRS):**
    - **Deu branco 😅:** reseta para nível 0 e volta no final da fila de hoje.
    - **Deu uma travada 🤔:** mantém o nível atual (ou sobe para 1) e volta amanhã (`+1 dia`).
@@ -34,9 +38,9 @@ https://cristiandelucaitj-lang.github.io/projeto-level-up/
    - PIN padrão inicial: `1234`, com aviso interno incentivando a troca caso desejem evitar spoilers das crianças.
    - Recuperação segura de PIN ("Esqueceu o PIN?") com confirmação para adultos (palavra `MESTRE` + multiplicação) que redefine para `1234` sem apagar progresso ou frases.
    - CRUD completo de frases (Inglês, Pronúncia Escrita, Tradução e Dia da Missão), controle do dia atual e botão **Compartilhar Missão no WhatsApp 💬** com importação automática via URL preservando o progresso individual de cada familiar.
-5. **Tutorial Guiado com Alerta de Novidades (`!`):**
-   - Acessível no botão `❓` do topo e aberto automaticamente no primeiro uso.
-   - Controlado por `TUTORIAL_VERSION` e `TUTORIAL_WHATS_NEW` em `app.js`, exibindo o alerta `!` sempre que há novidades.
+5. **Novidades Separadas e Tutorial Guiado (`❓` + alerta `!`):**
+   - Controlado por `TUTORIAL_VERSION` e `TUTORIAL_WHATS_NEW` em `app.js`.
+   - Quando há novidades, o alerta `!` aparece no botão `❓`. Ao tocar, abre um **modal exclusivo e limpo só com as novidades** e um botão **"Ver tutorial completo"** logo abaixo. Sem novidades pendentes, o botão `❓` abre o tutorial direto.
 
 ---
 
