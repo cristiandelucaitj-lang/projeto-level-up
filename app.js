@@ -8,15 +8,14 @@
 
   const STORAGE_KEY = 'projeto_level_up_state_v1';
   const DEFAULT_PIN = '1234';
-  const APP_VERSION = 'v1.6';
-  const TUTORIAL_VERSION = 7;
+  const APP_VERSION = 'v1.7';
+  const TUTORIAL_VERSION = 8;
   const AVATARS = ['🚀', '🦁', '🦊', '🐼', '🦄', '🎮', '⚡', '🌟', '🐯', '🦋', '🎧', '⚽'];
 
   const TUTORIAL_WHATS_NEW = [
-    { icon: '✨', text: 'Tela de Perfil e Lembretes agora segue o mesmo padrão limpo do app, sem espaço vazio no topo.' },
-    { icon: '🚀', text: 'Cabeçalho e rodapé fixos desde a tela inicial, mostrando seu avatar e nome ganhando vida na hora.' },
-    { icon: '⏰', text: 'Editor de lembretes mais limpo, sem horários fixos poluindo a tela e com o botão de salvar centralizado.' },
-    { icon: '🏷️', text: 'Versão atual exibida discretamente no rodapé para você acompanhar cada melhoria.' }
+    { icon: '☰', text: 'Novo menu sanduíche no topo reunindo perfil, placar, sons, sugestões e Área do Mestre sem poluir a tela.' },
+    { icon: '🏆', text: 'Novo Placar da Família e Amigos: envie seu progresso no WhatsApp e acompanhe quem está liderando o ranking!' },
+    { icon: '💡', text: 'Nova área "Sugerir Melhoria" no menu para você enviar suas ideias e opiniões sobre o app.' }
   ];
 
   // Mapa de áudios neurais reproduzidos sob demanda online (com fallback offline automático)
@@ -80,14 +79,14 @@
     },
     {
       icon: '🔑',
-      title: 'Área do Mestre (🔒) e PIN Padrão',
-      desc: 'O cadeado (🔒) no topo abre o painel do organizador para cadastrar frases, acompanhar os dias e enviar novas missões no WhatsApp.',
+      title: 'Menu (☰), Placar e Área do Mestre',
+      desc: 'No topo da tela você tem o troféu (🏆) para o Placar da Família e o menu (☰) com todas as opções organizadas.',
       items: [
-        { icon: '🔢', html: '<strong>PIN padrão inicial:</strong> começa como <strong>1234</strong>. Dentro da Área do Mestre, toque em <strong>🔑 PIN</strong> se quiser trocar por um código próprio para evitar spoilers das crianças.' },
-        { icon: '💬', html: '<strong>Compartilhar no WhatsApp:</strong> ao mandar o link da missão, toda a família recebe as novas frases sem perder o progresso salvo.' },
-        { icon: '🔓', html: '<strong>Esqueceu o PIN?</strong> Na tela do cadeado, toque em <em>"Esqueceu o PIN?"</em> para redefinir de volta para <strong>1234</strong> com segurança e sem apagar nada.' }
+        { icon: '🏆', html: '<strong>Placar da Família e Amigos:</strong> compartilhe seu link de progresso no WhatsApp para entrar no ranking dos amigos e gerar uma competição saudável!' },
+        { icon: '💡', html: '<strong>Sugerir Melhoria:</strong> tem alguma ideia legal? Abra o menu (☰) e envie sua opinião.' },
+        { icon: '🔒', html: '<strong>Área do Mestre (no menu ☰):</strong> gerencia frases e compartilha missões. O PIN inicial padrão é <strong>1234</strong> (trocável em 🔑 PIN, e recuperável sem perder progresso).' }
       ],
-      tip: '❓ Sempre que sair uma novidade no app, um alerta (!) vai aparecer no botão ❓ lá em cima para você conferir.'
+      tip: '❓ Sempre que sair uma novidade no app, um alerta (!) aparece no botão ❓ lá em cima para você conferir.'
     }
   ];
 
@@ -202,6 +201,7 @@
   function createInitialState() {
     return {
       profile: {
+        playerId: generateId(),
         name: '',
         avatar: '🚀',
         reminderTime: '19:30',
@@ -216,11 +216,13 @@
       adminPin: DEFAULT_PIN,
       cards: DEFAULT_CARDS.map((c) => ({ ...c })),
       progress: {},
+      friends: [],
       stats: {
         streak: 0,
         lastActiveDate: null,
         reviewedTodayDate: getTodayISO(),
         reviewedTodayCount: 0,
+        totalReviews: 0,
         completedCardsToday: []
       }
     };
@@ -233,6 +235,9 @@
       const parsed = JSON.parse(raw);
       const base = createInitialState();
       const mergedProfile = { ...base.profile, ...(parsed.profile || {}) };
+      if (!mergedProfile.playerId) {
+        mergedProfile.playerId = generateId();
+      }
       if (!Array.isArray(parsed.profile && parsed.profile.reminders)) {
         const legacyTime = mergedProfile.reminderTime || '19:30';
         mergedProfile.reminders = [
@@ -242,6 +247,11 @@
         mergedProfile.reminders = parsed.profile.reminders
           .map(sanitizeReminder)
           .filter(Boolean);
+      }
+
+      const mergedStats = { ...base.stats, ...(parsed.stats || {}) };
+      if (typeof mergedStats.totalReviews !== 'number' || mergedStats.totalReviews < (mergedStats.reviewedTodayCount || 0)) {
+        mergedStats.totalReviews = mergedStats.reviewedTodayCount || 0;
       }
 
       const merged = {
@@ -254,7 +264,10 @@
           ? parsed.cards.map(sanitizeCard).filter(Boolean)
           : base.cards,
         progress: parsed.progress && typeof parsed.progress === 'object' ? parsed.progress : {},
-        stats: { ...base.stats, ...(parsed.stats || {}) }
+        friends: Array.isArray(parsed.friends)
+          ? parsed.friends.map(sanitizeFriend).filter(Boolean)
+          : [],
+        stats: mergedStats
       };
       if (merged.cards.length === 0) {
         merged.cards = base.cards;
@@ -263,6 +276,22 @@
     } catch {
       return createInitialState();
     }
+  }
+
+  function sanitizeFriend(f) {
+    if (!f || typeof f !== 'object') return null;
+    const name = String(f.name || '').trim().slice(0, 28);
+    if (!name) return null;
+    return {
+      id: String(f.id || name.toLowerCase()),
+      name,
+      avatar: String(f.avatar || '🚀').slice(0, 4),
+      xp: Math.max(0, parseInt(f.xp, 10) || 0),
+      streak: Math.max(0, parseInt(f.streak, 10) || 0),
+      mastered: Math.max(0, parseInt(f.mastered, 10) || 0),
+      totalReviews: Math.max(0, parseInt(f.totalReviews, 10) || 0),
+      updatedAt: String(f.updatedAt || getTodayISO())
+    };
   }
 
   function sanitizeReminder(r) {
@@ -381,6 +410,7 @@
 
     ensureTodayStats();
     state.stats.reviewedTodayCount += 1;
+    state.stats.totalReviews = (state.stats.totalReviews || 0) + 1;
   }
 
   function applyCardFeedback(cardId, rating) {
@@ -543,6 +573,93 @@
       }
 
       return importedCards.length;
+    } catch {
+      return null;
+    }
+  }
+
+  /* =========================================================
+     FAMILY LEADERBOARD (XP, SHARE LINK & AUTO-IMPORT)
+  ========================================================= */
+  function computeMyXP() {
+    const streak = state.stats.streak || 0;
+    const totalReviews = state.stats.totalReviews || 0;
+    const mastered = getMasteredCount();
+    return (streak * 20) + (totalReviews * 10) + (mastered * 35);
+  }
+
+  function getRankTitle(xp) {
+    if (xp >= 700) return 'Lenda do Level Up 👑';
+    if (xp >= 350) return 'Mestre das Frases ⚡';
+    if (xp >= 150) return 'Fera do Inglês 🔥';
+    if (xp >= 50) return 'Explorador 🚀';
+    return 'Iniciante 🌱';
+  }
+
+  function buildScoreShareUrl() {
+    const payload = {
+      v: 1,
+      id: state.profile.playerId || generateId(),
+      n: state.profile.name || 'Jogador',
+      a: state.profile.avatar || '🚀',
+      x: computeMyXP(),
+      s: state.stats.streak || 0,
+      m: getMasteredCount(),
+      r: state.stats.totalReviews || 0,
+      d: getTodayISO()
+    };
+    const encoded = toBase64Url(JSON.stringify(payload));
+    const baseUrl = window.location.origin === 'null'
+      ? window.location.href.split('?')[0].split('#')[0]
+      : `${window.location.origin}${window.location.pathname}`;
+    return `${baseUrl}?placar=${encoded}`;
+  }
+
+  function checkAndImportSharedScore() {
+    const params = new URLSearchParams(window.location.search);
+    let encoded = params.get('placar');
+    if (!encoded && window.location.hash.includes('placar=')) {
+      const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+      encoded = hashParams.get('placar');
+    }
+    if (!encoded) return null;
+
+    try {
+      const data = JSON.parse(fromBase64Url(encoded));
+      const friend = sanitizeFriend({
+        id: data.id,
+        name: data.n,
+        avatar: data.a,
+        xp: data.x,
+        streak: data.s,
+        mastered: data.m,
+        totalReviews: data.r,
+        updatedAt: data.d
+      });
+      if (!friend) return null;
+
+      // Ignore if the user opened their own score link
+      if (friend.id !== state.profile.playerId) {
+        if (!Array.isArray(state.friends)) state.friends = [];
+        const existingIdx = state.friends.findIndex(
+          (f) => f.id === friend.id || f.name.toLowerCase() === friend.name.toLowerCase()
+        );
+        if (existingIdx !== -1) {
+          state.friends[existingIdx] = friend;
+        } else {
+          state.friends.push(friend);
+        }
+        saveState();
+      }
+
+      try {
+        const cleanUrl = `${window.location.pathname}${window.location.hash.includes('placar=') ? '' : window.location.hash}`;
+        window.history.replaceState({}, document.title, cleanUrl);
+      } catch {
+        // Ignore on file:// origins
+      }
+
+      return friend;
     } catch {
       return null;
     }
@@ -967,6 +1084,8 @@
     viewOnboarding: document.getElementById('view-onboarding'),
     viewMission: document.getElementById('view-mission'),
     viewProfile: document.getElementById('view-profile'),
+    viewLeaderboard: document.getElementById('view-leaderboard'),
+    viewFeedback: document.getElementById('view-feedback'),
     viewApp: document.getElementById('view-app'),
     appScrollBody: document.getElementById('app-scroll-body'),
     appVersionLabel: document.getElementById('app-version-label'),
@@ -989,10 +1108,40 @@
     headerAvatar: document.getElementById('header-avatar'),
     headerName: document.getElementById('header-name'),
     headerStreak: document.getElementById('header-streak'),
+    btnOpenLeaderboardTop: document.getElementById('btn-open-leaderboard-top'),
     btnOpenTutorial: document.getElementById('btn-open-tutorial'),
     tutorialBadge: document.getElementById('tutorial-badge'),
-    btnToggleSfx: document.getElementById('btn-toggle-sfx'),
-    btnOpenAdmin: document.getElementById('btn-open-admin'),
+    btnOpenMenu: document.getElementById('btn-open-menu'),
+
+    // Hamburger Menu Drawer
+    modalMenu: document.getElementById('modal-menu'),
+    menuVersionLabel: document.getElementById('menu-version-label'),
+    menuItemMission: document.getElementById('menu-item-mission'),
+    menuItemProfile: document.getElementById('menu-item-profile'),
+    menuItemLeaderboard: document.getElementById('menu-item-leaderboard'),
+    menuItemTutorial: document.getElementById('menu-item-tutorial'),
+    menuItemFeedback: document.getElementById('menu-item-feedback'),
+    menuItemSfx: document.getElementById('menu-item-sfx'),
+    menuSfxIcon: document.getElementById('menu-sfx-icon'),
+    menuSfxStatus: document.getElementById('menu-sfx-status'),
+    menuItemAdmin: document.getElementById('menu-item-admin'),
+
+    // Leaderboard Sub-View
+    btnCloseLeaderboard: document.getElementById('btn-close-leaderboard'),
+    lbMyAvatar: document.getElementById('lb-my-avatar'),
+    lbMyName: document.getElementById('lb-my-name'),
+    lbMyRankTitle: document.getElementById('lb-my-rank-title'),
+    lbMyXp: document.getElementById('lb-my-xp'),
+    btnShareScoreWa: document.getElementById('btn-share-score-wa'),
+    btnCopyScoreLink: document.getElementById('btn-copy-score-link'),
+    lbCount: document.getElementById('lb-count'),
+    lbRankingList: document.getElementById('lb-ranking-list'),
+
+    // Feedback Sub-View
+    btnCloseFeedback: document.getElementById('btn-close-feedback'),
+    feedbackForm: document.getElementById('feedback-form'),
+    feedbackMessage: document.getElementById('feedback-message'),
+    btnCopyFeedback: document.getElementById('btn-copy-feedback'),
 
     missionDayBadge: document.getElementById('mission-day-badge'),
     masteredBadge: document.getElementById('mastered-badge'),
@@ -1110,7 +1259,8 @@
   let state = loadState();
   let sessionQueue = [];
   let isPracticeMode = false;
-  let isProfileOpen = false;
+  let activeSubView = 'mission'; // 'mission' | 'profile' | 'leaderboard' | 'feedback'
+  let selectedFeedbackCategory = 'Nova ideia ✨';
   let practiceCompletedCount = 0;
   let practiceTotalCount = 0;
   let selectedOnboardingAvatar = state.profile.avatar || '🚀';
@@ -1332,16 +1482,115 @@
     return { text: 'Nível 3 ⚡', cls: 'level-rising' };
   }
 
+  function updateSfxMenuUI() {
+    if (el.menuSfxIcon) el.menuSfxIcon.textContent = state.profile.sfxEnabled ? '🔔' : '🔕';
+    if (el.menuSfxStatus) el.menuSfxStatus.textContent = state.profile.sfxEnabled ? 'Ativados' : 'Silenciados';
+  }
+
+  function navigateToSubView(viewName) {
+    activeSubView = viewName;
+    renderView();
+    if (el.appScrollBody) {
+      el.appScrollBody.scrollTop = 0;
+    }
+  }
+
+  function renderLeaderboardView() {
+    const myXP = computeMyXP();
+    const myMastered = getMasteredCount();
+    const myStreak = state.stats.streak || 0;
+
+    el.lbMyAvatar.textContent = state.profile.avatar || '🚀';
+    el.lbMyName.textContent = state.profile.name || 'Você';
+    el.lbMyRankTitle.textContent = getRankTitle(myXP);
+    el.lbMyXp.textContent = String(myXP);
+
+    const meEntry = {
+      id: state.profile.playerId,
+      name: state.profile.name || 'Você',
+      avatar: state.profile.avatar || '🚀',
+      xp: myXP,
+      streak: myStreak,
+      mastered: myMastered,
+      isMe: true
+    };
+
+    const allEntries = [
+      meEntry,
+      ...(state.friends || []).map((f) => ({ ...f, isMe: false }))
+    ].sort((a, b) => b.xp - a.xp || b.streak - a.streak || b.mastered - a.mastered);
+
+    el.lbCount.textContent = String(allEntries.length);
+    el.lbRankingList.innerHTML = '';
+
+    const medals = ['🥇', '🥈', '🥉'];
+    allEntries.forEach((entry, idx) => {
+      const row = document.createElement('div');
+      row.className = `lb-row${entry.isMe ? ' is-me' : ''}`;
+      const posLabel = medals[idx] || `#${idx + 1}`;
+      row.innerHTML = `
+        <span class="lb-pos">${posLabel}</span>
+        <span class="lb-row-avatar" aria-hidden="true"></span>
+        <div class="lb-row-body">
+          <div class="lb-row-name">
+            <span class="lb-entry-name"></span>
+            ${entry.isMe ? '<span class="lb-you-pill">VOCÊ</span>' : ''}
+          </div>
+          <div class="lb-row-stats">🔥 ${entry.streak}d • ⭐ ${entry.mastered} dom.</div>
+        </div>
+        <div class="lb-row-right">
+          <span class="lb-xp-pill">${entry.xp} XP</span>
+          ${entry.isMe ? '' : '<button type="button" class="rem-icon-btn rem-del-btn" title="Remover do placar" aria-label="Remover amigo">🗑️</button>'}
+        </div>
+      `;
+      row.querySelector('.lb-row-avatar').textContent = entry.avatar;
+      row.querySelector('.lb-entry-name').textContent = entry.name;
+
+      if (!entry.isMe) {
+        row.querySelector('.rem-del-btn').addEventListener('click', () => {
+          if (!window.confirm(`Remover "${entry.name}" do seu placar?`)) return;
+          state.friends = (state.friends || []).filter((f) => f.id !== entry.id);
+          saveState();
+          renderLeaderboardView();
+          showToast('Amigo removido do placar.', 'info');
+        });
+      }
+
+      el.lbRankingList.appendChild(row);
+    });
+
+    if ((state.friends || []).length === 0) {
+      const note = document.createElement('div');
+      note.className = 'lb-empty-note';
+      note.textContent = 'Convide sua família e amigos! Envie seu placar no WhatsApp acima e peça para eles mandarem o deles também.';
+      el.lbRankingList.appendChild(note);
+    }
+  }
+
   function renderView() {
-    if (el.appVersionLabel) {
-      el.appVersionLabel.textContent = APP_VERSION;
+    if (el.appVersionLabel) el.appVersionLabel.textContent = APP_VERSION;
+    if (el.menuVersionLabel) el.menuVersionLabel.textContent = APP_VERSION;
+    updateSfxMenuUI();
+
+    el.viewOnboarding.classList.add('hidden');
+    el.viewMission.classList.add('hidden');
+    el.viewProfile.classList.add('hidden');
+    el.viewLeaderboard.classList.add('hidden');
+    el.viewFeedback.classList.add('hidden');
+
+    if (activeSubView === 'feedback') {
+      el.viewFeedback.classList.remove('hidden');
+      if (state.profile.name) {
+        renderHeaderAndStrip();
+      } else {
+        updateLiveHeaderPreview(el.onboardingName.value, selectedOnboardingAvatar);
+      }
+      return;
     }
 
     if (!state.profile.name) {
-      isProfileOpen = false;
+      activeSubView = 'mission';
       el.viewOnboarding.classList.remove('hidden');
-      el.viewMission.classList.add('hidden');
-      el.viewProfile.classList.add('hidden');
 
       renderAvatarPicker(el.onboardingAvatars, selectedOnboardingAvatar, (emoji) => {
         selectedOnboardingAvatar = emoji;
@@ -1350,21 +1599,23 @@
       renderRemindersList('onboarding');
       updateLiveHeaderPreview(el.onboardingName.value, selectedOnboardingAvatar);
       el.headerStreak.textContent = '0';
-      el.btnToggleSfx.textContent = state.profile.sfxEnabled ? '🔔' : '🔕';
       el.tutorialBadge.classList.add('hidden');
       return;
     }
 
-    el.viewOnboarding.classList.add('hidden');
-
-    if (isProfileOpen) {
-      el.viewMission.classList.add('hidden');
+    if (activeSubView === 'profile') {
       el.viewProfile.classList.remove('hidden');
       renderHeaderAndStrip();
       return;
     }
 
-    el.viewProfile.classList.add('hidden');
+    if (activeSubView === 'leaderboard') {
+      el.viewLeaderboard.classList.remove('hidden');
+      renderHeaderAndStrip();
+      renderLeaderboardView();
+      return;
+    }
+
     el.viewMission.classList.remove('hidden');
 
     ensureTodayStats();
@@ -1388,7 +1639,7 @@
     el.headerAvatar.textContent = state.profile.avatar || '🚀';
     el.headerName.textContent = state.profile.name;
     el.headerStreak.textContent = String(state.stats.streak || 0);
-    el.btnToggleSfx.textContent = state.profile.sfxEnabled ? '🔔' : '🔕';
+    updateSfxMenuUI();
     const hasTutorialNews = (state.profile.lastSeenTutorialVersion || 0) < TUTORIAL_VERSION;
     el.tutorialBadge.classList.toggle('hidden', !hasTutorialNews);
 
@@ -1629,7 +1880,7 @@
   });
 
   // Close modal when clicking backdrop
-  [el.modalPin, el.modalAdmin, el.modalTutorial, el.modalNews].forEach((backdrop) => {
+  [el.modalPin, el.modalAdmin, el.modalTutorial, el.modalNews, el.modalMenu].forEach((backdrop) => {
     backdrop.addEventListener('click', (e) => {
       if (e.target === backdrop) closeModal(backdrop);
     });
@@ -1884,9 +2135,10 @@
         closeModal(el.modalPin);
       }
     } else if (e.key === 'Escape') {
-      if (isProfileOpen) {
-        closeProfileView();
+      if (activeSubView !== 'mission') {
+        navigateToSubView('mission');
       }
+      closeModal(el.modalMenu);
       closeModal(el.modalAdmin);
       closeModal(el.modalTutorial);
       closeModal(el.modalNews);
@@ -2124,11 +2376,7 @@
     el.profileName.value = state.profile.name;
     resetReminderEditor('profile');
     renderRemindersList('profile');
-    isProfileOpen = true;
-    renderView();
-    if (el.appScrollBody) {
-      el.appScrollBody.scrollTop = 0;
-    }
+    navigateToSubView('profile');
     if (focusReminders && el.profileRemindersSection) {
       setTimeout(() => {
         el.profileRemindersSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -2137,15 +2385,11 @@
   }
 
   function closeProfileView() {
-    isProfileOpen = false;
-    renderView();
-    if (el.appScrollBody) {
-      el.appScrollBody.scrollTop = 0;
-    }
+    navigateToSubView('mission');
   }
 
   el.btnOpenProfile.addEventListener('click', () => {
-    if (isProfileOpen) {
+    if (activeSubView === 'profile') {
       closeProfileView();
     } else {
       openProfileView(false);
@@ -2174,17 +2418,157 @@
     showToast('Perfil e lembretes atualizados! ✨', 'success');
   });
 
-  // Header: Toggle Sound Effects
-  el.btnToggleSfx.addEventListener('click', () => {
+  // Top Bar: Leaderboard & Hamburger Menu
+  el.btnOpenLeaderboardTop.addEventListener('click', () => {
+    if (!state.profile.name) {
+      el.onboardingName.focus();
+      showToast('Crie seu nome rapidinho abaixo para entrar no Placar! 🏆', 'info');
+      return;
+    }
+    if (activeSubView === 'leaderboard') {
+      navigateToSubView('mission');
+    } else {
+      navigateToSubView('leaderboard');
+    }
+  });
+
+  el.btnOpenMenu.addEventListener('click', () => {
+    updateSfxMenuUI();
+    openModal(el.modalMenu);
+  });
+
+  // Hamburger Drawer Menu Actions
+  el.menuItemMission.addEventListener('click', () => {
+    closeModal(el.modalMenu);
+    navigateToSubView('mission');
+  });
+
+  el.menuItemProfile.addEventListener('click', () => {
+    closeModal(el.modalMenu);
+    openProfileView(false);
+  });
+
+  el.menuItemLeaderboard.addEventListener('click', () => {
+    closeModal(el.modalMenu);
+    if (!state.profile.name) {
+      el.onboardingName.focus();
+      showToast('Crie seu nome rapidinho abaixo para entrar no Placar! 🏆', 'info');
+      return;
+    }
+    navigateToSubView('leaderboard');
+  });
+
+  el.menuItemTutorial.addEventListener('click', () => {
+    closeModal(el.modalMenu);
+    const hasNews = (state.profile.lastSeenTutorialVersion || 0) < TUTORIAL_VERSION;
+    if (hasNews) {
+      openNewsModal();
+    } else {
+      openTutorialModal(0);
+    }
+  });
+
+  el.menuItemFeedback.addEventListener('click', () => {
+    closeModal(el.modalMenu);
+    navigateToSubView('feedback');
+  });
+
+  el.menuItemSfx.addEventListener('click', () => {
     state.profile.sfxEnabled = !state.profile.sfxEnabled;
     saveState();
-    renderHeaderAndStrip();
+    updateSfxMenuUI();
     showToast(state.profile.sfxEnabled ? '🔔 Efeitos sonoros ativados' : '🔕 Efeitos sonoros silenciados', 'info');
   });
 
-  // Header: Open Master Admin (PIN Protected — default 1234)
-  el.btnOpenAdmin.addEventListener('click', () => {
+  el.menuItemAdmin.addEventListener('click', () => {
+    closeModal(el.modalMenu);
     openPinModal('verify');
+  });
+
+  // Leaderboard Actions
+  el.btnCloseLeaderboard.addEventListener('click', () => navigateToSubView('mission'));
+
+  el.btnShareScoreWa.addEventListener('click', () => {
+    const url = buildScoreShareUrl();
+    const xp = computeMyXP();
+    const streak = state.stats.streak || 0;
+    const mastered = getMasteredCount();
+    const text =
+      `🏆 *Meu placar no Projeto Level Up!*\n\n` +
+      `${state.profile.avatar || '🚀'} *${state.profile.name}* (${getRankTitle(xp)})\n` +
+      `⚡ ${xp} XP | 🔥 ${streak} dias seguidos | ⭐ ${mastered} dominadas\n\n` +
+      `Toque no link abaixo para atualizar meu placar no seu ranking e ver quem está na frente:\n${url}`;
+    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+    showToast('Abrindo WhatsApp com seu placar! 🏆', 'success');
+  });
+
+  el.btnCopyScoreLink.addEventListener('click', async () => {
+    const url = buildScoreShareUrl();
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(url);
+        showToast('🔗 Link do seu placar copiado! Cole no grupo da família.', 'success');
+      } else {
+        throw new Error('Clipboard unavailable');
+      }
+    } catch {
+      window.prompt('Copie o link do seu placar:', url);
+    }
+  });
+
+  // Feedback / Sugerir Melhoria Actions
+  el.btnCloseFeedback.addEventListener('click', () => navigateToSubView('mission'));
+
+  document.querySelectorAll('.cat-chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      selectedFeedbackCategory = chip.getAttribute('data-cat') || 'Nova ideia ✨';
+      document.querySelectorAll('.cat-chip').forEach((c) => c.classList.remove('selected'));
+      chip.classList.add('selected');
+    });
+  });
+
+  function buildFeedbackText() {
+    const msg = el.feedbackMessage.value.trim();
+    const author = state.profile.name || 'Visitante';
+    return (
+      `💡 *Sugestão para o Projeto Level Up (${APP_VERSION})*\n` +
+      `👤 De: ${author}\n` +
+      `🏷️ Assunto: ${selectedFeedbackCategory}\n\n` +
+      `"${msg}"`
+    );
+  }
+
+  el.feedbackForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const msg = el.feedbackMessage.value.trim();
+    if (!msg) {
+      el.feedbackMessage.focus();
+      showToast('Escreva sua ideia ou opinião antes de enviar! 😊', 'warn');
+      return;
+    }
+    const text = buildFeedbackText();
+    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+    showToast('Obrigado pela sua dica! Abrindo WhatsApp para enviar 💬', 'success');
+  });
+
+  el.btnCopyFeedback.addEventListener('click', async () => {
+    const msg = el.feedbackMessage.value.trim();
+    if (!msg) {
+      el.feedbackMessage.focus();
+      showToast('Escreva sua sugestão primeiro para copiar! 😊', 'warn');
+      return;
+    }
+    const text = buildFeedbackText();
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        showToast('📋 Sugestão copiada! Agora é só enviar.', 'success');
+      } else {
+        throw new Error('Clipboard unavailable');
+      }
+    } catch {
+      window.prompt('Copie sua sugestão:', text);
+    }
   });
 
   // Celebration: Repeat Today's Lessons & View Reminders
@@ -2361,11 +2745,24 @@
   ========================================================= */
   function boot() {
     const importedCount = checkAndImportSharedMission();
+    const importedFriend = checkAndImportSharedScore();
+
+    if (importedFriend && state.profile.name) {
+      activeSubView = 'leaderboard';
+    }
+
     renderView();
 
     if (importedCount) {
       showToast(
         `🎉 Nova Missão importada! ${importedCount} frases sincronizadas mantendo seu progresso!`,
+        'success'
+      );
+    }
+
+    if (importedFriend) {
+      showToast(
+        `🏆 Placar de ${importedFriend.name} (${importedFriend.xp} XP) atualizado no seu Ranking!`,
         'success'
       );
     }

@@ -42,6 +42,10 @@ https://cristiandelucaitj-lang.github.io/projeto-level-up/
 5. **Novidades Separadas e Tutorial Guiado (`❓` + alerta `!`):**
    - Controlado por `TUTORIAL_VERSION` e `TUTORIAL_WHATS_NEW` em `app.js`.
    - Quando há novidades, o alerta `!` aparece no botão `❓`. Ao tocar, abre um **modal exclusivo e limpo só com as novidades** e um botão **"Ver tutorial completo"** logo abaixo. Sem novidades pendentes, o botão `❓` abre o tutorial direto.
+6. **Menu Sanduíche (`☰`), Placar da Família (`🏆`) e Sugerir Melhoria (`💡`):**
+   - **Cabeçalho enxuto e escalável:** exibe os ícones principais (`🔥`, `🏆`, `❓`) ao lado do menu sanduíche (`☰`), que concentra Perfil e Lembretes, Placar, Tutorial, Sugerir Melhoria, Efeitos Sonoros e Área do Mestre.
+   - **Placar da Família e Amigos (`🏆`):** gera XP baseado em sequência, revisões e frases dominadas; permite compartilhar o progresso via link no WhatsApp (`?placar=...`) e importar automaticamente os amigos no ranking local, 100% sem servidor.
+   - **Sugerir Melhoria (`💡`):** permite escolher uma categoria, escrever a dica/opinião e enviar formatada no WhatsApp ou copiar o texto.
 
 ---
 

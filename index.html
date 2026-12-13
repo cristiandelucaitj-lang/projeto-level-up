@@ -44,6 +44,16 @@
 
           <button
             type="button"
+            id="btn-open-leaderboard-top"
+            class="icon-btn"
+            aria-label="Abrir placar da família e amigos"
+            title="Placar da família e amigos"
+          >
+            🏆
+          </button>
+
+          <button
+            type="button"
             id="btn-open-tutorial"
             class="icon-btn"
             aria-label="Abrir novidades ou tutorial guiado"
@@ -55,22 +65,12 @@
 
           <button
             type="button"
-            id="btn-toggle-sfx"
-            class="icon-btn"
-            aria-label="Ativar ou silenciar efeitos sonoros"
-            title="Efeitos sonoros"
+            id="btn-open-menu"
+            class="icon-btn menu-trigger"
+            aria-label="Abrir menu de opções"
+            title="Menu"
           >
-            🔔
-          </button>
-
-          <button
-            type="button"
-            id="btn-open-admin"
-            class="icon-btn admin-trigger"
-            aria-label="Área do Mestre (protegida por PIN)"
-            title="Área do Mestre"
-          >
-            🔒
+            ☰
           </button>
         </div>
       </header>
@@ -394,13 +394,187 @@
             </form>
           </div>
         </section>
+
+        <!-- =========================================================
+             SUB-TELA 4: PLACAR DA FAMÍLIA E AMIGOS (COMPETIÇÃO SAUDÁVEL)
+        ========================================================== -->
+        <section id="view-leaderboard" class="profile-view hidden" aria-label="Placar da família e amigos">
+          <div class="profile-view-card">
+            <div class="profile-view-head">
+              <div>
+                <h2 class="profile-view-title">🏆 Placar da Família</h2>
+                <p class="profile-view-sub">Competição saudável: compartilhe seu avanço no WhatsApp!</p>
+              </div>
+              <button type="button" id="btn-close-leaderboard" class="btn btn-ghost btn-sm">← Voltar</button>
+            </div>
+
+            <div class="lb-my-banner">
+              <div class="lb-my-top">
+                <span id="lb-my-avatar" class="lb-avatar">🚀</span>
+                <div class="lb-my-info">
+                  <strong id="lb-my-name">Você</strong>
+                  <span id="lb-my-rank-title" class="lb-rank-tag">Explorador 🚀</span>
+                </div>
+                <div class="lb-my-xp">
+                  <strong id="lb-my-xp">0</strong>
+                  <span>XP</span>
+                </div>
+              </div>
+              <p class="lb-hint">
+                Como o app é 100% privado no seu celular, para aparecer no ranking dos amigos basta enviar seu link de placar no grupo do WhatsApp. Quando eles clicarem, seu progresso atualiza na hora!
+              </p>
+              <div class="lb-share-actions">
+                <button type="button" id="btn-share-score-wa" class="btn btn-whatsapp btn-block">
+                  📲 Enviar meu Progresso no WhatsApp
+                </button>
+                <button type="button" id="btn-copy-score-link" class="btn btn-outline-teal btn-sm btn-block">
+                  🔗 Copiar Link do meu Placar
+                </button>
+              </div>
+            </div>
+
+            <div class="lb-list-section">
+              <div class="field-label-row">
+                <span class="field-label">Ranking atualizado (<span id="lb-count">1</span>)</span>
+                <span class="avatar-scroll-hint">🔥 Sequência • ⭐ Dominadas</span>
+              </div>
+              <div id="lb-ranking-list" class="lb-ranking-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             SUB-TELA 5: SUGERIR MELHORIA (OPINIÃO DOS USUÁRIOS)
+        ========================================================== -->
+        <section id="view-feedback" class="profile-view hidden" aria-label="Sugerir melhoria">
+          <div class="profile-view-card">
+            <div class="profile-view-head">
+              <div>
+                <h2 class="profile-view-title">💡 Sugerir Melhoria</h2>
+                <p class="profile-view-sub">Sua opinião ajuda o Projeto Level Up a ficar cada vez melhor!</p>
+              </div>
+              <button type="button" id="btn-close-feedback" class="btn btn-ghost btn-sm">← Voltar</button>
+            </div>
+
+            <form id="feedback-form" class="profile-view-form">
+              <div class="field-group">
+                <label class="field-label">Sobre o que é sua dica?</label>
+                <div id="feedback-categories" class="feedback-cats" role="radiogroup" aria-label="Categoria da sugestão">
+                  <button type="button" class="cat-chip selected" data-cat="Nova ideia ✨">✨ Nova ideia</button>
+                  <button type="button" class="cat-chip" data-cat="Visual e tela 🎨">🎨 Visual</button>
+                  <button type="button" class="cat-chip" data-cat="Voz e áudio 🔊">🔊 Áudio</button>
+                  <button type="button" class="cat-chip" data-cat="Algo não funcionou 🐞">🐞 Problema</button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label for="feedback-message" class="field-label">Escreva sua sugestão ou opinião</label>
+                <textarea
+                  id="feedback-message"
+                  class="text-input feedback-textarea"
+                  rows="4"
+                  maxlength="500"
+                  placeholder="Ex: Seria legal ter um som diferente quando acertar, ou novas frases de filmes..."
+                  required
+                ></textarea>
+              </div>
+
+              <div class="feedback-actions">
+                <button type="submit" class="btn btn-whatsapp btn-block">
+                  💬 Enviar Opinião no WhatsApp
+                </button>
+                <button type="button" id="btn-copy-feedback" class="btn btn-outline-teal btn-sm btn-block">
+                  📋 Copiar Texto da Sugestão
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
       </div>
 
       <!-- Fixed Footer -->
       <footer class="app-footer">
-        <span>Projeto Level Up <strong id="app-version-label">v1.6</strong> • 100% Local &amp; Privado 🛡️</span>
+        <span>Projeto Level Up <strong id="app-version-label">v1.7</strong> • 100% Local &amp; Privado 🛡️</span>
       </footer>
     </div>
+  </div>
+
+  <!-- =========================================================
+       DRAWER: MENU SANDUÍCHE (ESCALÁVEL PARA FUTURAS OPÇÕES)
+  ========================================================== -->
+  <div id="modal-menu" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-label="Menu do aplicativo">
+    <nav class="drawer-panel">
+      <div class="drawer-head">
+        <div class="drawer-brand">
+          <span class="drawer-logo" aria-hidden="true">🚀</span>
+          <div>
+            <strong>Projeto Level Up</strong>
+            <span id="menu-version-label" class="drawer-version">v1.7</span>
+          </div>
+        </div>
+        <button type="button" class="close-btn close-btn-light" data-close-modal="modal-menu" aria-label="Fechar menu">✕</button>
+      </div>
+
+      <div class="drawer-items">
+        <button type="button" id="menu-item-mission" class="drawer-item">
+          <span class="drawer-item-icon" aria-hidden="true">🎯</span>
+          <span class="drawer-item-text">
+            <strong>Missão de Hoje</strong>
+            <small>Voltar aos cartões de estudo</small>
+          </span>
+        </button>
+
+        <button type="button" id="menu-item-profile" class="drawer-item">
+          <span class="drawer-item-icon" aria-hidden="true">👤</span>
+          <span class="drawer-item-text">
+            <strong>Meu Perfil e Lembretes</strong>
+            <small>Avatar, nome e horários diários</small>
+          </span>
+        </button>
+
+        <button type="button" id="menu-item-leaderboard" class="drawer-item">
+          <span class="drawer-item-icon" aria-hidden="true">🏆</span>
+          <span class="drawer-item-text">
+            <strong>Placar da Família e Amigos</strong>
+            <small>Veja quem está na liderança</small>
+          </span>
+        </button>
+
+        <button type="button" id="menu-item-tutorial" class="drawer-item">
+          <span class="drawer-item-icon" aria-hidden="true">📖</span>
+          <span class="drawer-item-text">
+            <strong>Tutorial e Novidades</strong>
+            <small>Como usar e instalar no celular</small>
+          </span>
+        </button>
+
+        <button type="button" id="menu-item-feedback" class="drawer-item">
+          <span class="drawer-item-icon" aria-hidden="true">💡</span>
+          <span class="drawer-item-text">
+            <strong>Sugerir Melhoria</strong>
+            <small>Envie sua opinião para melhorar o app</small>
+          </span>
+        </button>
+
+        <div class="drawer-divider"></div>
+
+        <button type="button" id="menu-item-sfx" class="drawer-item">
+          <span id="menu-sfx-icon" class="drawer-item-icon" aria-hidden="true">🔔</span>
+          <span class="drawer-item-text">
+            <strong>Efeitos Sonoros</strong>
+            <small id="menu-sfx-status">Ativados</small>
+          </span>
+        </button>
+
+        <button type="button" id="menu-item-admin" class="drawer-item">
+          <span class="drawer-item-icon" aria-hidden="true">🔒</span>
+          <span class="drawer-item-text">
+            <strong>Área do Mestre</strong>
+            <small>Gerenciar frases e enviar missão (PIN)</small>
+          </span>
+        </button>
+      </div>
+    </nav>
   </div>
 
   <!-- =========================================================
