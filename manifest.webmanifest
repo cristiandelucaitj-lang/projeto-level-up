@@ -1,7 +1,7 @@
 {
-  "name": "Projeto Level Up — Inglês em Família",
+  "name": "Projeto Level Up: Inglês em Família",
   "short_name": "Level Up",
-  "description": "Aprenda inglês em família com missões diárias divertidas, repetição espaçada e 100% de privacidade local.",
+  "description": "Aprenda inglês em família com missões diárias divertidas, repetição espaçada e total privacidade no seu aparelho.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

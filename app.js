@@ -1,5 +1,5 @@
 /* =========================================================
-   PROJETO LEVEL UP — CORE APPLICATION ENGINE
+   PROJETO LEVEL UP: CORE APPLICATION ENGINE
    100% LocalStorage • Offline-Ready PWA • Zero Tracking
 ========================================================= */
 
@@ -8,62 +8,70 @@
 
   const STORAGE_KEY = 'projeto_level_up_state_v1';
   const DEFAULT_PIN = '1234';
-  const AVATARS = ['🚀', '🦁', '🦊', '🐼', '🦄', '🎮', '⚡', '🌟'];
+  const TUTORIAL_VERSION = 2;
+  const AVATARS = ['🚀', '🦁', '🦊', '🐼', '🦄', '🎮', '⚡', '🌟', '🐯', '🦋', '🎧', '⚽'];
+
+  const TUTORIAL_WHATS_NEW = [
+    'Nova barra de avatares deslizável em uma única fileira.',
+    'Agora você pode salvar, editar e baixar vários lembretes diários.',
+    'Passo a passo atualizado de como instalar o atalho no Android e iPhone.'
+  ];
 
   const TUTORIAL_STEPS = [
     {
       icon: '🚀',
       title: 'Missões Diárias sem Spoilers!',
-      desc: 'Todo mundo da família aprende inglês junto, alguns minutinhos por dia — sem precisar criar conta ou senha em nenhum site.',
+      desc: 'A família toda aprende inglês junta em apenas 5 minutinhos por dia, sem precisar criar conta nem cadastro em lugar nenhum.',
+      showWhatsNew: true,
       items: [
-        { icon: '🔒', html: '<strong>100% no seu celular:</strong> seu nome, sequência e progresso ficam salvos só neste aparelho.' },
-        { icon: '🎁', html: '<strong>Surpresa garantida:</strong> você vê apenas as frases liberadas até o dia de hoje. Os próximos dias ficam escondidos!' },
-        { icon: '📅', html: '<strong>Lembrete na agenda:</strong> toque no seu nome no topo quando quiser baixar o alarme diário <code>.ics</code>.' }
+        { icon: '🔒', html: '<strong>Tudo fica só no seu celular:</strong> seu nome, avatar, sequência e progresso são salvos apenas neste aparelho.' },
+        { icon: '🎁', html: '<strong>Surpresa no final de cada desafio:</strong> só aparecem as frases liberadas até hoje. Os próximos dias continuam guardados!' },
+        { icon: '⏰', html: '<strong>Vários lembretes no dia:</strong> toque no seu nome no topo para criar, editar ou baixar seus horários estratégicos (ao acordar, intervalo da escola ou trabalho, ou à noite).' }
       ],
-      tip: '💡 Dica: cada pessoa da família abre o mesmo link no próprio celular e tem seu progresso individual!'
+      tip: '💡 Praticar um pouquinho todos os dias funciona como uma criança que escuta pai e mãe diariamente: o inglês entra de forma natural!'
     },
     {
       icon: '🔊',
       title: 'Ouça, Fale e Descubra',
-      desc: 'Em cada cartão, tente ler ou lembrar o que a frase significa antes de revelar a resposta.',
+      desc: 'Em cada cartão, tente ler ou lembrar o sentido da frase antes de abrir a resposta.',
       items: [
         { icon: '🔊', html: '<strong>Ouvir Normal:</strong> pronúncia nativa em inglês americano (<code>en-US</code>) em velocidade normal.' },
         { icon: '🐢', html: '<strong>Modo Tartaruga:</strong> fala bem devagarinho para pegar cada sílaba com calma.' },
-        { icon: '👀', html: '<strong>Revelar Dica e Tradução:</strong> mostra como se pronuncia lendo em português + a tradução.' }
+        { icon: '👀', html: '<strong>Revelar Dica e Tradução:</strong> mostra como ler a frase em português e o significado dela.' }
       ],
-      tip: '🗣️ Tente falar a frase em voz alta depois de ouvir — ajuda muito a destravar!'
+      tip: '🗣️ Tente repetir a frase em voz alta depois de ouvir. Isso ajuda muito a destravar a fala!'
     },
     {
       icon: '🧠',
       title: 'Memória Inteligente (Repetição Espaçada)',
-      desc: 'Depois de revelar a tradução, diga com sinceridade como foi. O app calcula sozinho quando a frase deve voltar:',
+      desc: 'Depois de revelar a tradução, responda com sinceridade como foi. O app calcula sozinho o melhor dia para revisar cada frase:',
       items: [
-        { icon: '😅', html: '<strong>Deu branco:</strong> volta para o final da fila de HOJE mesmo para tentar de novo em seguida.' },
-        { icon: '🤔', html: '<strong>Deu uma travada:</strong> volta AMANHÃ (+1 dia) para reforçar.' },
-        { icon: '😎', html: '<strong>Moleza!:</strong> volta em 2, 4, 7 e depois 15 dias — virando frase <strong>Dominada ⭐</strong>!' }
+        { icon: '😅', html: '<strong>Deu branco:</strong> volta para o final da fila de HOJE mesmo para você tentar de novo em seguida.' },
+        { icon: '🤔', html: '<strong>Deu uma travada:</strong> volta AMANHÃ (+1 dia) para fixar bem.' },
+        { icon: '😎', html: '<strong>Moleza!:</strong> volta em 2, 4, 7 e depois 15 dias, até virar frase <strong>Dominada ⭐</strong>!' }
       ],
-      tip: '🏆 Quando zerar os cartões de hoje, você completa a missão e mantém sua chama 🔥 acesa!'
+      tip: '🏆 Quando terminar os cartões de hoje, você cumpre a missão e mantém sua sequência 🔥 acesa!'
     },
     {
       icon: '📱',
-      title: 'Instale como Aplicativo no Celular',
-      desc: 'Você pode colocar o Projeto Level Up na tela inicial do celular igual a um app da loja — sem ocupar espaço!',
+      title: 'Coloque o Ícone na Tela do Celular',
+      desc: 'Você pode deixar o Projeto Level Up na tela inicial do seu celular igual a um aplicativo comum, sem ocupar quase nada de espaço.',
       items: [
-        { icon: '🤖', html: '<strong>Android (Google Chrome):</strong> toque nos <strong>3 pontinhos (⋮)</strong> no canto superior direito → <strong>"Adicionar à tela inicial"</strong> ou <strong>"Instalar aplicativo"</strong>.' },
-        { icon: '🍎', html: '<strong>iPhone / iPad (Safari):</strong> toque no botão <strong>Compartilhar (⬆️)</strong> na barra de baixo → role e toque em <strong>"Adicionar à Tela de Início"</strong>.' }
+        { icon: '🤖', html: '<strong>Android (Chrome, Edge, Samsung Internet...):</strong> abra o menu do navegador nos <strong>3 pontinhos (⋮)</strong> ou <strong>3 risquinhos (☰)</strong> e procure uma opção parecida com <strong>"Instalar"</strong>, <strong>"Instalar aplicativo"</strong>, <strong>"Criar atalho"</strong> ou <strong>"Adicionar à tela inicial"</strong>. <em>O nome exato muda conforme o celular e o navegador, mas todos criam o ícone do app!</em>' },
+        { icon: '🍎', html: '<strong>iPhone / iPad (use o Safari):</strong> toque no botão <strong>Compartilhar (⬆️)</strong> na barra inferior, role a lista para baixo e toque em <strong>"Adicionar à Tela de Início"</strong>.' }
       ],
-      tip: '✈️ Depois de abrir a primeira vez, o app funciona até sem internet!'
+      tip: '🔄 Mesmo instalado como ícone, sempre que abrir o app com internet ele recebe as novidades automaticamente!'
     },
     {
       icon: '🔑',
       title: 'Área do Mestre (🔒) e PIN Padrão',
-      desc: 'O ícone de cadeado (🔒) no topo abre a Área do Mestre para adicionar frases, gerenciar dias e mandar novas missões no WhatsApp.',
+      desc: 'O cadeado (🔒) no topo abre o painel do organizador para cadastrar frases, acompanhar os dias e enviar novas missões no WhatsApp.',
       items: [
-        { icon: '🔢', html: '<strong>PIN padrão inicial:</strong> começa como <strong>1234</strong>. Dentro da Área do Mestre, toque em <strong>🔑 PIN</strong> para trocar por um código seu se quiser evitar spoilers das crianças.' },
-        { icon: '💬', html: '<strong>Enviar no WhatsApp:</strong> ao compartilhar o link da missão, toda a família recebe as novas frases sem perder o progresso salvo.' },
-        { icon: '🔓', html: '<strong>Esqueceu o PIN?</strong> Na tela do cadeado, toque em <em>"Esqueceu o PIN?"</em> para redefinir de volta para <strong>1234</strong> com segurança e sem apagar nada!' }
+        { icon: '🔢', html: '<strong>PIN padrão inicial:</strong> começa como <strong>1234</strong>. Dentro da Área do Mestre, toque em <strong>🔑 PIN</strong> se quiser trocar por um código próprio para evitar spoilers das crianças.' },
+        { icon: '💬', html: '<strong>Compartilhar no WhatsApp:</strong> ao mandar o link da missão, toda a família recebe as novas frases sem perder o progresso salvo.' },
+        { icon: '🔓', html: '<strong>Esqueceu o PIN?</strong> Na tela do cadeado, toque em <em>"Esqueceu o PIN?"</em> para redefinir de volta para <strong>1234</strong> com segurança e sem apagar nada.' }
       ],
-      tip: '❓ Você pode rever este guia quando quiser tocando no botão ❓ no topo da tela.'
+      tip: '❓ Sempre que sair uma novidade no app, um alerta (!) vai aparecer no botão ❓ lá em cima para você conferir.'
     }
   ];
 
@@ -181,8 +189,12 @@
         name: '',
         avatar: '🚀',
         reminderTime: '19:30',
+        reminders: [
+          { id: 'rem-default', time: '19:30', label: 'Em família 🌙' }
+        ],
         sfxEnabled: true,
-        tutorialSeen: false
+        tutorialSeen: false,
+        lastSeenTutorialVersion: 0
       },
       missionStartDate: getTodayISO(),
       adminPin: DEFAULT_PIN,
@@ -204,8 +216,20 @@
       if (!raw) return createInitialState();
       const parsed = JSON.parse(raw);
       const base = createInitialState();
+      const mergedProfile = { ...base.profile, ...(parsed.profile || {}) };
+      if (!Array.isArray(parsed.profile && parsed.profile.reminders)) {
+        const legacyTime = mergedProfile.reminderTime || '19:30';
+        mergedProfile.reminders = [
+          { id: 'rem-default', time: legacyTime, label: 'Lembrete diário ⏰' }
+        ];
+      } else {
+        mergedProfile.reminders = parsed.profile.reminders
+          .map(sanitizeReminder)
+          .filter(Boolean);
+      }
+
       const merged = {
-        profile: { ...base.profile, ...(parsed.profile || {}) },
+        profile: mergedProfile,
         missionStartDate: parsed.missionStartDate || base.missionStartDate,
         adminPin: typeof parsed.adminPin === 'string' && /^\d{4}$/.test(parsed.adminPin)
           ? parsed.adminPin
@@ -225,6 +249,17 @@
     }
   }
 
+  function sanitizeReminder(r) {
+    if (!r || typeof r !== 'object') return null;
+    const time = /^\d{2}:\d{2}$/.test(String(r.time || '')) ? String(r.time) : '19:30';
+    const label = String(r.label || '').trim() || 'Hora do inglês 🚀';
+    return {
+      id: String(r.id || generateId()),
+      time,
+      label
+    };
+  }
+
   function sanitizeCard(c) {
     if (!c || typeof c !== 'object') return null;
     const en = String(c.en || '').trim();
@@ -235,7 +270,7 @@
     return {
       id: String(c.id || generateId()),
       en,
-      pron: pron || '—',
+      pron: pron || '-',
       pt,
       day
     };
@@ -498,7 +533,7 @@
   }
 
   /* =========================================================
-     CALENDAR .ICS GENERATOR (Daily Recurring Reminder)
+     CALENDAR .ICS GENERATOR (Supports Multiple Daily Reminders)
   ========================================================= */
   function escapeICS(text) {
     return String(text || '')
@@ -508,15 +543,21 @@
       .replace(/\n/g, '\\n');
   }
 
-  function downloadReminderICS(userName, timeStr) {
-    const cleanName = (userName || state.profile.name || 'Família').trim();
-    const [hStr, mStr] = (timeStr || state.profile.reminderTime || '19:30').split(':');
-    const hour = Math.max(0, Math.min(23, parseInt(hStr, 10) || 19));
-    const minute = Math.max(0, Math.min(59, parseInt(mStr, 10) || 30));
+  function formatRemindersSummary(reminders) {
+    if (!Array.isArray(reminders) || reminders.length === 0) {
+      return 'Nenhum horário configurado';
+    }
+    return [...reminders]
+      .sort((a, b) => a.time.localeCompare(b.time))
+      .map((r) => r.time)
+      .join(' • ');
+  }
 
-    const start = new Date();
-    start.setHours(hour, minute, 0, 0);
-    const end = new Date(start.getTime() + 15 * 60000);
+  function downloadRemindersICS(userName, remindersList) {
+    const cleanName = (userName || state.profile.name || 'Família').trim();
+    const list = Array.isArray(remindersList) && remindersList.length > 0
+      ? remindersList
+      : [{ id: 'rem-fallback', time: state.profile.reminderTime || '19:30', label: 'Missão de Inglês' }];
 
     const fmtLocal = (dt) => {
       const y = dt.getFullYear();
@@ -536,42 +577,62 @@
       ? `\nAbra o app aqui: ${window.location.origin}${window.location.pathname}`
       : '';
 
-    const description = `Olá, ${cleanName}! Hora da sua missão diária de inglês no Projeto Level Up. Leva só 3 minutinhos! 🚀${appLink}`;
-
     const icsLines = [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
       'PRODID:-//Projeto Level Up//Familia Ingles//PT-BR',
       'CALSCALE:GREGORIAN',
-      'METHOD:PUBLISH',
-      'BEGIN:VEVENT',
-      `UID:levelup-${Date.now()}@projeto-level-up.local`,
-      `DTSTAMP:${nowUtc}`,
-      `DTSTART:${fmtLocal(start)}`,
-      `DTEND:${fmtLocal(end)}`,
-      'RRULE:FREQ=DAILY',
-      `SUMMARY:${escapeICS('🚀 Projeto Level Up — Missão de Inglês')}`,
-      `DESCRIPTION:${escapeICS(description)}`,
-      'BEGIN:VALARM',
-      'TRIGGER:PT0M',
-      'ACTION:DISPLAY',
-      `DESCRIPTION:${escapeICS(`Hora da missão de inglês do Projeto Level Up, ${cleanName}!`)}`,
-      'END:VALARM',
-      'END:VEVENT',
-      'END:VCALENDAR'
+      'METHOD:PUBLISH'
     ];
+
+    list.forEach((rem, idx) => {
+      const [hStr, mStr] = (rem.time || '19:30').split(':');
+      const hour = Math.max(0, Math.min(23, parseInt(hStr, 10) || 19));
+      const minute = Math.max(0, Math.min(59, parseInt(mStr, 10) || 30));
+
+      const start = new Date();
+      start.setHours(hour, minute, 0, 0);
+      const end = new Date(start.getTime() + 10 * 60000);
+
+      const labelPart = rem.label ? ` (${rem.label})` : '';
+      const description = `Olá, ${cleanName}! Só 5 minutinhos para sua missão de inglês no Projeto Level Up${labelPart}. Repetição espaçada é o segredo da fluência! 🚀${appLink}`;
+
+      icsLines.push(
+        'BEGIN:VEVENT',
+        `UID:levelup-${Date.now()}-${idx}@projeto-level-up.local`,
+        `DTSTAMP:${nowUtc}`,
+        `DTSTART:${fmtLocal(start)}`,
+        `DTEND:${fmtLocal(end)}`,
+        'RRULE:FREQ=DAILY',
+        `SUMMARY:${escapeICS(`🚀 Projeto Level Up${labelPart}`)}`,
+        `DESCRIPTION:${escapeICS(description)}`,
+        'BEGIN:VALARM',
+        'TRIGGER:PT0M',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:${escapeICS(`Hora dos seus 5 minutos de inglês, ${cleanName}!`)}`,
+        'END:VALARM',
+        'END:VEVENT'
+      );
+    });
+
+    icsLines.push('END:VCALENDAR');
 
     const blob = new Blob([icsLines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'projeto-level-up-lembrete.ics';
+    a.download = list.length === 1
+      ? `projeto-level-up-${list[0].time.replace(':', 'h')}.ics`
+      : 'projeto-level-up-lembretes.ics';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 1500);
 
-    showToast(`📅 Lembrete das ${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')} baixado! Abra o arquivo para salvar na agenda.`, 'success');
+    const msg = list.length === 1
+      ? `📅 Lembrete das ${list[0].time} baixado! Abra o arquivo para salvar na agenda.`
+      : `📅 ${list.length} lembretes (${formatRemindersSummary(list)}) baixados em um único arquivo .ics!`;
+    showToast(msg, 'success');
   }
 
   /* =========================================================
@@ -807,6 +868,11 @@
     onboardingAvatars: document.getElementById('onboarding-avatars'),
     onboardingName: document.getElementById('onboarding-name'),
     onboardingTime: document.getElementById('onboarding-time'),
+    onboardingReminderEditId: document.getElementById('onboarding-reminder-edit-id'),
+    onboardingReminderLabel: document.getElementById('onboarding-reminder-label'),
+    btnOnboardingCancelRem: document.getElementById('btn-onboarding-cancel-rem'),
+    btnOnboardingSaveRem: document.getElementById('btn-onboarding-save-rem'),
+    onboardingRemindersList: document.getElementById('onboarding-reminders-list'),
     btnOnboardingIcs: document.getElementById('btn-onboarding-ics'),
     btnOnboardingTutorial: document.getElementById('btn-onboarding-tutorial'),
 
@@ -816,6 +882,7 @@
     headerName: document.getElementById('header-name'),
     headerStreak: document.getElementById('header-streak'),
     btnOpenTutorial: document.getElementById('btn-open-tutorial'),
+    tutorialBadge: document.getElementById('tutorial-badge'),
     btnToggleSfx: document.getElementById('btn-toggle-sfx'),
     btnOpenAdmin: document.getElementById('btn-open-admin'),
 
@@ -855,6 +922,11 @@
     profileAvatars: document.getElementById('profile-avatars'),
     profileName: document.getElementById('profile-name'),
     profileTime: document.getElementById('profile-time'),
+    profileReminderEditId: document.getElementById('profile-reminder-edit-id'),
+    profileReminderLabel: document.getElementById('profile-reminder-label'),
+    btnProfileCancelRem: document.getElementById('btn-profile-cancel-rem'),
+    btnProfileSaveRem: document.getElementById('btn-profile-save-rem'),
+    profileRemindersList: document.getElementById('profile-reminders-list'),
     btnProfileIcs: document.getElementById('btn-profile-ics'),
 
     // PIN Modal
@@ -928,7 +1000,7 @@
   let tutorialStepIndex = 0;
 
   /* =========================================================
-     AVATAR PICKER RENDERER
+     AVATAR PICKER RENDERER (WhatsApp Single-Row Style)
   ========================================================= */
   function renderAvatarPicker(container, selected, onSelect) {
     container.innerHTML = '';
@@ -942,9 +1014,168 @@
       btn.addEventListener('click', () => {
         onSelect(emoji);
         renderAvatarPicker(container, emoji, onSelect);
+        const activeBtn = container.querySelector('.avatar-option.selected');
+        if (activeBtn && activeBtn.scrollIntoView) {
+          activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
       });
       container.appendChild(btn);
     });
+  }
+
+  /* =========================================================
+     MULTI-REMINDER MANAGER (Onboarding & Profile Sync)
+  ========================================================= */
+  function getReminderRefs(scope) {
+    if (scope === 'onboarding') {
+      return {
+        editId: el.onboardingReminderEditId,
+        time: el.onboardingTime,
+        label: el.onboardingReminderLabel,
+        cancelBtn: el.btnOnboardingCancelRem,
+        saveBtn: el.btnOnboardingSaveRem,
+        list: el.onboardingRemindersList,
+        nameInput: el.onboardingName
+      };
+    }
+    return {
+      editId: el.profileReminderEditId,
+      time: el.profileTime,
+      label: el.profileReminderLabel,
+      cancelBtn: el.btnProfileCancelRem,
+      saveBtn: el.btnProfileSaveRem,
+      list: el.profileRemindersList,
+      nameInput: el.profileName
+    };
+  }
+
+  function resetReminderEditor(scope) {
+    const refs = getReminderRefs(scope);
+    refs.editId.value = '';
+    refs.time.value = '19:30';
+    refs.label.value = '';
+    refs.saveBtn.textContent = '+ Salvar Lembrete';
+    refs.cancelBtn.classList.add('hidden');
+  }
+
+  function syncLegacyReminderTime() {
+    const sorted = [...(state.profile.reminders || [])].sort((a, b) => a.time.localeCompare(b.time));
+    state.profile.reminders = sorted;
+    state.profile.reminderTime = sorted.length > 0 ? sorted[0].time : '19:30';
+  }
+
+  function renderRemindersList(scope) {
+    const refs = getReminderRefs(scope);
+    const list = state.profile.reminders || [];
+    refs.list.innerHTML = '';
+
+    if (list.length === 0) {
+      refs.list.innerHTML = '<div class="reminders-empty">Nenhum lembrete salvo ainda. Adicione um horário acima! ⏰</div>';
+      return;
+    }
+
+    list.forEach((rem) => {
+      const row = document.createElement('div');
+      row.className = 'reminder-item';
+      row.innerHTML = `
+        <div class="reminder-item-info">
+          <span class="reminder-time-badge"></span>
+          <span class="reminder-label-text"></span>
+        </div>
+        <div class="reminder-item-actions">
+          <button type="button" class="rem-icon-btn rem-ics-btn" title="Baixar este lembrete (.ics)" aria-label="Baixar lembrete na agenda">📅</button>
+          <button type="button" class="rem-icon-btn rem-edit-btn" title="Editar lembrete" aria-label="Editar lembrete">✏️</button>
+          <button type="button" class="rem-icon-btn rem-del-btn" title="Excluir lembrete" aria-label="Excluir lembrete">🗑️</button>
+        </div>
+      `;
+
+      row.querySelector('.reminder-time-badge').textContent = rem.time;
+      row.querySelector('.reminder-label-text').textContent = rem.label;
+
+      row.querySelector('.rem-ics-btn').addEventListener('click', () => {
+        downloadRemindersICS(refs.nameInput.value.trim(), [rem]);
+      });
+
+      row.querySelector('.rem-edit-btn').addEventListener('click', () => {
+        refs.editId.value = rem.id;
+        refs.time.value = rem.time;
+        refs.label.value = rem.label;
+        refs.saveBtn.textContent = 'Salvar Edição';
+        refs.cancelBtn.classList.remove('hidden');
+        refs.time.focus();
+      });
+
+      row.querySelector('.rem-del-btn').addEventListener('click', () => {
+        state.profile.reminders = state.profile.reminders.filter((item) => item.id !== rem.id);
+        syncLegacyReminderTime();
+        saveState();
+        if (refs.editId.value === rem.id) resetReminderEditor(scope);
+        renderRemindersList('onboarding');
+        renderRemindersList('profile');
+        el.completeReminderTime.textContent = formatRemindersSummary(state.profile.reminders);
+        showToast('Lembrete removido.', 'info');
+      });
+
+      refs.list.appendChild(row);
+    });
+  }
+
+  function saveReminderFromEditor(scope) {
+    const refs = getReminderRefs(scope);
+    const time = refs.time.value;
+    if (!time) {
+      refs.time.focus();
+      showToast('Escolha um horário para o lembrete! ⏰', 'warn');
+      return;
+    }
+    const label = refs.label.value.trim() || 'Hora do inglês 🚀';
+    const editId = refs.editId.value.trim();
+
+    if (!Array.isArray(state.profile.reminders)) {
+      state.profile.reminders = [];
+    }
+
+    if (editId) {
+      const idx = state.profile.reminders.findIndex((r) => r.id === editId);
+      if (idx !== -1) {
+        state.profile.reminders[idx] = { ...state.profile.reminders[idx], time, label };
+        showToast(`Lembrete das ${time} atualizado! ✏️`, 'success');
+      }
+    } else {
+      const duplicate = state.profile.reminders.find((r) => r.time === time);
+      if (duplicate) {
+        duplicate.label = label;
+        showToast(`Lembrete das ${time} atualizado! ⏰`, 'info');
+      } else {
+        state.profile.reminders.push({ id: generateId(), time, label });
+        showToast(`Lembrete das ${time} salvo! 🎉`, 'success');
+      }
+    }
+
+    syncLegacyReminderTime();
+    saveState();
+    resetReminderEditor(scope);
+    renderRemindersList('onboarding');
+    renderRemindersList('profile');
+    el.completeReminderTime.textContent = formatRemindersSummary(state.profile.reminders);
+  }
+
+  function addPresetReminder(scope, time, label) {
+    if (!Array.isArray(state.profile.reminders)) {
+      state.profile.reminders = [];
+    }
+    const exists = state.profile.reminders.some((r) => r.time === time);
+    if (exists) {
+      showToast(`O lembrete das ${time} já está na sua lista! ⏰`, 'info');
+      return;
+    }
+    state.profile.reminders.push({ id: generateId(), time, label });
+    syncLegacyReminderTime();
+    saveState();
+    renderRemindersList('onboarding');
+    renderRemindersList('profile');
+    el.completeReminderTime.textContent = formatRemindersSummary(state.profile.reminders);
+    showToast(`Lembrete "${label}" (${time}) adicionado! ⏰`, 'success');
   }
 
   /* =========================================================
@@ -974,7 +1205,7 @@
       renderAvatarPicker(el.onboardingAvatars, selectedOnboardingAvatar, (emoji) => {
         selectedOnboardingAvatar = emoji;
       });
-      el.onboardingTime.value = state.profile.reminderTime || '19:30';
+      renderRemindersList('onboarding');
       return;
     }
 
@@ -995,6 +1226,8 @@
     el.headerName.textContent = state.profile.name;
     el.headerStreak.textContent = String(state.stats.streak || 0);
     el.btnToggleSfx.textContent = state.profile.sfxEnabled ? '🔔' : '🔕';
+    const hasTutorialNews = (state.profile.lastSeenTutorialVersion || 0) < TUTORIAL_VERSION;
+    el.tutorialBadge.classList.toggle('hidden', !hasTutorialNews);
 
     el.missionDayBadge.textContent = `🎯 Dia ${currentDay} da Missão`;
     el.masteredBadge.textContent = `⭐ ${masteredCount} ${masteredCount === 1 ? 'dominado' : 'dominados'}`;
@@ -1023,7 +1256,7 @@
       el.completeStreak.textContent = String(state.stats.streak || 0);
       el.completeReviewed.textContent = String(state.stats.reviewedTodayCount || 0);
       el.completeMastered.textContent = String(masteredCount);
-      el.completeReminderTime.textContent = state.profile.reminderTime || '19:30';
+      el.completeReminderTime.textContent = formatRemindersSummary(state.profile.reminders);
 
       if (!celebrationFired) {
         celebrationFired = true;
@@ -1108,6 +1341,12 @@
   ========================================================= */
   function openTutorialModal(startAt = 0) {
     tutorialStepIndex = Math.max(0, Math.min(TUTORIAL_STEPS.length - 1, startAt));
+    if (state.profile.lastSeenTutorialVersion !== TUTORIAL_VERSION) {
+      state.profile.lastSeenTutorialVersion = TUTORIAL_VERSION;
+      state.profile.tutorialSeen = true;
+      saveState();
+      if (el.tutorialBadge) el.tutorialBadge.classList.add('hidden');
+    }
     renderTutorialStep();
     openModal(el.modalTutorial);
   }
@@ -1125,6 +1364,14 @@
       el.tutorialDots.appendChild(dot);
     }
 
+    const whatsNewHtml = step.showWhatsNew && TUTORIAL_WHATS_NEW.length > 0
+      ? `
+        <div class="tutorial-whats-new">
+          <div class="tutorial-whats-new-title">✨ Novidades desta versão</div>
+          <ul>${TUTORIAL_WHATS_NEW.map((item) => `<li>${item}</li>`).join('')}</ul>
+        </div>`
+      : '';
+
     const itemsHtml = step.items
       .map(
         (it) => `
@@ -1139,6 +1386,7 @@
       <div class="tutorial-icon" aria-hidden="true">${step.icon}</div>
       <h3>${step.title}</h3>
       <p>${step.desc}</p>
+      ${whatsNewHtml}
       <div class="tutorial-list">${itemsHtml}</div>
       <div class="tutorial-tip">${step.tip}</div>
     `;
@@ -1465,9 +1713,25 @@
      EVENT LISTENERS
   ========================================================= */
 
-  // Onboarding: Save Reminder (.ics) & Open Tutorial
+  // Multi-reminder editors & quick presets
+  el.btnOnboardingSaveRem.addEventListener('click', () => saveReminderFromEditor('onboarding'));
+  el.btnOnboardingCancelRem.addEventListener('click', () => resetReminderEditor('onboarding'));
+  el.btnProfileSaveRem.addEventListener('click', () => saveReminderFromEditor('profile'));
+  el.btnProfileCancelRem.addEventListener('click', () => resetReminderEditor('profile'));
+
+  document.querySelectorAll('.preset-chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      addPresetReminder(
+        chip.getAttribute('data-preset-target'),
+        chip.getAttribute('data-time'),
+        chip.getAttribute('data-label')
+      );
+    });
+  });
+
+  // Onboarding: Save Reminders (.ics) & Open Tutorial
   el.btnOnboardingIcs.addEventListener('click', () => {
-    downloadReminderICS(el.onboardingName.value.trim(), el.onboardingTime.value);
+    downloadRemindersICS(el.onboardingName.value.trim(), state.profile.reminders);
   });
 
   el.btnOnboardingTutorial.addEventListener('click', () => {
@@ -1485,7 +1749,7 @@
     }
     state.profile.name = name;
     state.profile.avatar = selectedOnboardingAvatar;
-    state.profile.reminderTime = el.onboardingTime.value || '19:30';
+    syncLegacyReminderTime();
     if (!state.missionStartDate) {
       state.missionStartDate = getTodayISO();
     }
@@ -1529,12 +1793,13 @@
       selectedProfileAvatar = emoji;
     });
     el.profileName.value = state.profile.name;
-    el.profileTime.value = state.profile.reminderTime || '19:30';
+    resetReminderEditor('profile');
+    renderRemindersList('profile');
     openModal(el.modalProfile);
   });
 
   el.btnProfileIcs.addEventListener('click', () => {
-    downloadReminderICS(el.profileName.value.trim(), el.profileTime.value);
+    downloadRemindersICS(el.profileName.value.trim(), state.profile.reminders);
   });
 
   el.profileForm.addEventListener('submit', (e) => {
@@ -1547,11 +1812,11 @@
     }
     state.profile.name = name;
     state.profile.avatar = selectedProfileAvatar;
-    state.profile.reminderTime = el.profileTime.value || '19:30';
+    syncLegacyReminderTime();
     saveState();
     closeModal(el.modalProfile);
     renderView();
-    showToast('Perfil atualizado! ✨', 'success');
+    showToast('Perfil e lembretes atualizados! ✨', 'success');
   });
 
   // Header: Toggle Sound Effects
@@ -1567,9 +1832,9 @@
     openPinModal('verify');
   });
 
-  // Celebration: Download Reminder (.ics)
+  // Celebration: Download Reminders (.ics)
   el.btnCompleteIcs.addEventListener('click', () => {
-    downloadReminderICS(state.profile.name, state.profile.reminderTime);
+    downloadRemindersICS(state.profile.name, state.profile.reminders);
   });
 
   // Flashcard: Audio Buttons (en-US Normal & Turtle)
@@ -1684,7 +1949,7 @@
   el.btnShareWhatsapp.addEventListener('click', () => {
     const shareUrl = buildMissionShareUrl();
     const text =
-      `🚀 *Projeto Level Up — Missão de Inglês da Família!*\n\n` +
+      `🚀 *Projeto Level Up: Missão de Inglês da Família!*\n\n` +
       `Toque no link abaixo para receber as ${state.cards.length} frases atualizadas no seu app (seu progresso individual será mantido!):\n\n` +
       `${shareUrl}`;
 
@@ -1737,7 +2002,11 @@
     }
 
     if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.register('./sw.js')
+        .then((reg) => {
+          reg.update().catch(() => {});
+        })
+        .catch(() => {});
     }
   }
 

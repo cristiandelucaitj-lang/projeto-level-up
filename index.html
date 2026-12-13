@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Level Up" />
-  <meta name="description" content="Projeto Level Up — Aprenda inglês em família com missões diárias gamificadas e 100% de privacidade local." />
+  <meta name="description" content="Projeto Level Up: aprenda inglês em família com missões diárias rápidas, divertidas e salvas só no seu celular." />
   <title>Projeto Level Up 🚀 Inglês em Família</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
@@ -41,8 +41,13 @@
 
         <form id="onboarding-form" class="onboarding-form" novalidate>
           <div class="field-group">
-            <label class="field-label">Escolha seu avatar</label>
-            <div id="onboarding-avatars" class="avatar-picker" role="radiogroup" aria-label="Escolha seu avatar"></div>
+            <div class="field-label-row">
+              <label class="field-label">Escolha seu avatar</label>
+              <span class="avatar-scroll-hint">Deslize →</span>
+            </div>
+            <div class="avatar-strip-wrap">
+              <div id="onboarding-avatars" class="avatar-picker" role="radiogroup" aria-label="Escolha seu avatar"></div>
+            </div>
           </div>
 
           <div class="field-group">
@@ -59,22 +64,53 @@
           </div>
 
           <div class="field-group">
-            <label for="onboarding-time" class="field-label">Horário do lembrete diário</label>
-            <div class="time-row">
-              <input
-                id="onboarding-time"
-                type="time"
-                class="text-input time-input"
-                value="19:30"
-                required
-              />
-              <button type="button" id="btn-onboarding-ics" class="btn btn-teal btn-sm">
-                📅 Salvar Lembrete na Agenda
-              </button>
+            <label for="onboarding-time" class="field-label">Seus lembretes diários (pode salvar vários!)</label>
+
+            <div class="strategy-tip">
+              <div class="strategy-tip-title">💡 Segredo da fluência: só 5 minutos por dia!</div>
+              <p>
+                Escolha momentos estratégicos da sua rotina, como ao acordar, no intervalo da escola ou do trabalho, ou à noite. A <strong>repetição espaçada</strong> é o caminho mais natural para a fluência, igual uma criança que escuta pai e mãe todos os dias. E tem mais: <strong>cada desafio dos flashcards guarda uma surpresa no final! 🎁</strong>
+              </p>
             </div>
-            <p class="field-hint">
-              Baixa um arquivo <code>.ics</code> que cria um alarme diário recorrente no calendário do seu celular.
-            </p>
+
+            <div class="quick-presets" aria-label="Sugestões rápidas de lembretes">
+              <button type="button" class="preset-chip" data-preset-target="onboarding" data-time="07:30" data-label="Ao acordar ☀️">+ 07:30 Ao acordar</button>
+              <button type="button" class="preset-chip" data-preset-target="onboarding" data-time="12:30" data-label="Intervalo 🎒">+ 12:30 Intervalo</button>
+              <button type="button" class="preset-chip" data-preset-target="onboarding" data-time="19:30" data-label="Em família 🌙">+ 19:30 Em família</button>
+            </div>
+
+            <div class="reminder-editor">
+              <input type="hidden" id="onboarding-reminder-edit-id" value="" />
+              <div class="reminder-inputs-row">
+                <input
+                  id="onboarding-time"
+                  type="time"
+                  class="text-input time-input"
+                  value="19:30"
+                  aria-label="Horário do lembrete"
+                />
+                <input
+                  id="onboarding-reminder-label"
+                  type="text"
+                  class="text-input"
+                  placeholder="Momento (ex: Intervalo)"
+                  maxlength="26"
+                  aria-label="Nome do lembrete"
+                />
+              </div>
+              <div class="reminder-editor-actions">
+                <button type="button" id="btn-onboarding-cancel-rem" class="btn btn-ghost btn-sm hidden">Cancelar</button>
+                <button type="button" id="btn-onboarding-save-rem" class="btn btn-teal btn-sm">
+                  + Salvar Lembrete
+                </button>
+              </div>
+            </div>
+
+            <div id="onboarding-reminders-list" class="reminders-list"></div>
+
+            <button type="button" id="btn-onboarding-ics" class="btn btn-outline-teal btn-sm btn-block">
+              📅 Salvar Lembretes na Agenda (.ics)
+            </button>
           </div>
 
           <button type="submit" class="btn btn-primary btn-lg btn-block">
@@ -113,9 +149,10 @@
             id="btn-open-tutorial"
             class="icon-btn"
             aria-label="Abrir tutorial guiado de como usar o app"
-            title="Como funciona (Tutorial)"
+            title="Como funciona e novidades"
           >
             ❓
+            <span id="tutorial-badge" class="notify-badge hidden" aria-label="Novidades no guia">!</span>
           </button>
 
           <button
@@ -251,10 +288,10 @@
 
           <div class="complete-reminder-box">
             <p class="complete-reminder-text">
-              ⏰ Próximo lembrete configurado para <strong id="complete-reminder-time">19:30</strong>
+              ⏰ Seus lembretes diários: <strong id="complete-reminder-time">19:30</strong>
             </p>
             <button type="button" id="btn-complete-ics" class="btn btn-teal btn-block">
-              📅 Salvar Lembrete na Agenda
+              📅 Salvar Lembretes na Agenda (.ics)
             </button>
           </div>
         </div>
@@ -277,20 +314,51 @@
       </div>
       <form id="profile-form" class="modal-body">
         <div class="field-group">
-          <label class="field-label">Avatar</label>
-          <div id="profile-avatars" class="avatar-picker" role="radiogroup" aria-label="Escolha seu avatar"></div>
+          <div class="field-label-row">
+            <label class="field-label">Avatar</label>
+            <span class="avatar-scroll-hint">Deslize →</span>
+          </div>
+          <div class="avatar-strip-wrap">
+            <div id="profile-avatars" class="avatar-picker" role="radiogroup" aria-label="Escolha seu avatar"></div>
+          </div>
         </div>
         <div class="field-group">
           <label for="profile-name" class="field-label">Seu nome</label>
           <input id="profile-name" type="text" class="text-input" maxlength="28" required />
         </div>
+
         <div class="field-group">
-          <label for="profile-time" class="field-label">Horário do lembrete diário</label>
-          <input id="profile-time" type="time" class="text-input time-input" required />
+          <label for="profile-time" class="field-label">Meus lembretes salvos</label>
+
+          <div class="strategy-tip strategy-tip-compact">
+            💡 <strong>5 minutos por dia</strong> em momentos estratégicos (ao acordar, intervalo da escola/trabalho ou à noite): a repetição espaçada leva à fluência de forma natural, e cada desafio tem uma <strong>surpresa no fim! 🎁</strong>
+          </div>
+
+          <div class="quick-presets" aria-label="Sugestões rápidas de lembretes">
+            <button type="button" class="preset-chip" data-preset-target="profile" data-time="07:30" data-label="Ao acordar ☀️">+ 07:30 Ao acordar</button>
+            <button type="button" class="preset-chip" data-preset-target="profile" data-time="12:30" data-label="Intervalo 🎒">+ 12:30 Intervalo</button>
+            <button type="button" class="preset-chip" data-preset-target="profile" data-time="19:30" data-label="Em família 🌙">+ 19:30 Em família</button>
+          </div>
+
+          <div class="reminder-editor">
+            <input type="hidden" id="profile-reminder-edit-id" value="" />
+            <div class="reminder-inputs-row">
+              <input id="profile-time" type="time" class="text-input time-input" value="19:30" aria-label="Horário do lembrete" />
+              <input id="profile-reminder-label" type="text" class="text-input" placeholder="Momento (ex: Ao acordar)" maxlength="26" aria-label="Nome do lembrete" />
+            </div>
+            <div class="reminder-editor-actions">
+              <button type="button" id="btn-profile-cancel-rem" class="btn btn-ghost btn-sm hidden">Cancelar</button>
+              <button type="button" id="btn-profile-save-rem" class="btn btn-teal btn-sm">
+                + Salvar Lembrete
+              </button>
+            </div>
+          </div>
+
+          <div id="profile-reminders-list" class="reminders-list"></div>
         </div>
 
-        <button type="button" id="btn-profile-ics" class="btn btn-teal btn-block">
-          📅 Salvar Lembrete na Agenda (.ics)
+        <button type="button" id="btn-profile-ics" class="btn btn-outline-teal btn-sm btn-block">
+          📅 Baixar Todos os Lembretes na Agenda (.ics)
         </button>
 
         <div class="modal-actions">

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'projeto-level-up-v2';
+const CACHE_NAME = 'projeto-level-up-v5';
 const ASSETS = [
   './',
   './index.html',
@@ -31,16 +31,24 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // For navigation requests with query parameters (e.g., ?missao=...), fall back to cached index.html offline
+  // For navigation requests with query parameters (e.g., ?missao=...), always try fresh network first
   if (event.request.mode === 'navigate') {
     event.respondWith(
-      fetch(event.request).catch(() => caches.match('./index.html'))
+      fetch(event.request, { cache: 'no-cache' })
+        .then((response) => {
+          if (response && response.status === 200) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', clone));
+          }
+          return response;
+        })
+        .catch(() => caches.match('./index.html'))
     );
     return;
   }
 
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: 'no-cache' })
       .then((response) => {
         if (response && response.status === 200) {
           const clone = response.clone();
