@@ -1,4 +1,4 @@
-const CACHE_NAME = 'projeto-level-up-v7';
+const CACHE_NAME = 'projeto-level-up-v8';
 const ASSETS = [
   './',
   './index.html',
@@ -7,25 +7,7 @@ const ASSETS = [
   './manifest.webmanifest',
   './icons/icon.svg',
   './icons/icon-192.png',
-  './icons/icon-512.png',
-  './audio/m1-1.mp3',
-  './audio/m1-1-slow.mp3',
-  './audio/m1-2.mp3',
-  './audio/m1-2-slow.mp3',
-  './audio/m1-3.mp3',
-  './audio/m1-3-slow.mp3',
-  './audio/m1-4.mp3',
-  './audio/m1-4-slow.mp3',
-  './audio/m1-5.mp3',
-  './audio/m1-5-slow.mp3',
-  './audio/m1-6.mp3',
-  './audio/m1-6-slow.mp3',
-  './audio/m1-7.mp3',
-  './audio/m1-7-slow.mp3',
-  './audio/m1-8.mp3',
-  './audio/m1-8-slow.mp3',
-  './audio/m1-9.mp3',
-  './audio/m1-9-slow.mp3'
+  './icons/icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -49,8 +31,14 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Audio MP3s and icons: Cache-First for instant playback and 100% offline reliability
-  if (url.pathname.includes('/audio/') || url.pathname.includes('/icons/')) {
+  // Audio MP3s are streamed online on demand (never stored in SW cache to keep the app lightweight)
+  if (url.pathname.includes('/audio/')) {
+    event.respondWith(fetch(event.request));
+    return;
+  }
+
+  // Icons: Cache-First
+  if (url.pathname.includes('/icons/')) {
     event.respondWith(
       caches.match(event.request).then((cached) => {
         if (cached) return cached;

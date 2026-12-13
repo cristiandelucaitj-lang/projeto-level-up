@@ -8,16 +8,15 @@
 
   const STORAGE_KEY = 'projeto_level_up_state_v1';
   const DEFAULT_PIN = '1234';
-  const TUTORIAL_VERSION = 4;
+  const TUTORIAL_VERSION = 5;
   const AVATARS = ['🚀', '🦁', '🦊', '🐼', '🦄', '🎮', '⚡', '🌟', '🐯', '🦋', '🎧', '⚽'];
 
   const TUTORIAL_WHATS_NEW = [
-    'Nova voz humana de estúdio em inglês (normal e modo tartaruga) que funciona até offline!',
-    'Frases novas adicionadas pelo Mestre usam automaticamente a melhor voz disponível no celular.',
+    'Voz neural natural online (sem ocupar espaço no celular) com modo offline automático se a internet cair.',
     'Instalação no Android melhorada, barra de avatares deslizável e vários lembretes diários.'
   ];
 
-  // Mapa de áudios neurais pré-gravados (em cache offline via Service Worker)
+  // Mapa de áudios neurais reproduzidos sob demanda online (com fallback offline automático)
   const NEURAL_AUDIO_MAP = {
     "it's okay to eat fish.": { normal: 'audio/m1-1.mp3', slow: 'audio/m1-1-slow.mp3' },
     'underneath the bridge.': { normal: 'audio/m1-2.mp3', slow: 'audio/m1-2-slow.mp3' },
@@ -48,8 +47,9 @@
       title: 'Ouça, Fale e Descubra',
       desc: 'Em cada cartão, tente ler ou lembrar o sentido da frase antes de abrir a resposta.',
       items: [
-        { icon: '🔊', html: '<strong>Ouvir Normal:</strong> voz natural em inglês americano (<code>en-US</code>) em velocidade normal, funcionando até sem internet!' },
-        { icon: '🐢', html: '<strong>Modo Tartaruga:</strong> pronúncia bem devagarinho e bem clara para você pegar cada sílaba com calma.' },
+        { icon: '🔊', html: '<strong>Ouvir Normal:</strong> voz natural em inglês americano (<code>en-US</code>) em velocidade normal, leve e sem ocupar memória do celular.' },
+        { icon: '🐢', html: '<strong>Modo Tartaruga:</strong> pronúncia bem devagarinho e clara para você pegar cada sílaba com calma.' },
+        { icon: '✈️', html: '<strong>Ficou sem internet?</strong> Sem problemas: o app muda sozinho para a voz offline do seu celular na hora.' },
         { icon: '👀', html: '<strong>Revelar Dica e Tradução:</strong> mostra como ler a frase em português e o significado dela.' }
       ],
       tip: '🗣️ Tente repetir a frase em voz alta depois de ouvir. Isso ajuda muito a destravar a fala!'
@@ -769,8 +769,9 @@
     const isSlow = rate < 0.85;
     const normKey = String(text || '').trim().toLowerCase();
     const neuralEntry = NEURAL_AUDIO_MAP[normKey];
+    const isOnline = typeof navigator.onLine === 'boolean' ? navigator.onLine : true;
 
-    if (neuralEntry) {
+    if (neuralEntry && isOnline) {
       const src = isSlow ? neuralEntry.slow : neuralEntry.normal;
       try {
         const audio = new Audio(src);
