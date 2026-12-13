@@ -17,7 +17,7 @@ https://cristiandelucaitj-lang.github.io/projeto-level-up/
 ## Funcionalidades Principais
 1. **Boas-vindas e Perfil:**
    - Escolha de avatar em uma única fileira horizontal deslizável (estilo WhatsApp).
-   - Nome do familiar e múltiplos lembretes diários personalizáveis (ex: ao acordar, intervalo da escola/trabalho, à noite), com lista visível para editar, excluir ou baixar individualmente ou todos juntos em `.ics` recorrente (`RRULE:FREQ=DAILY`).
+   - Nome do familiar e múltiplos lembretes personalizáveis com **escolha dos dias da semana** (`Dom` a `Sáb`) e **mínimo de 1 lembrete obrigatório**, com lista visível para editar, excluir ou baixar em `.ics` recorrente (`RRULE:FREQ=DAILY` ou `RRULE:FREQ=WEEKLY;BYDAY=...`).
    - Dica estratégica de 5 minutos por dia e repetição espaçada.
 2. **Área de Missão sem Spoilers:**
    - Exibe apenas cartões liberados até o dia atual da missão e agendados para hoje.

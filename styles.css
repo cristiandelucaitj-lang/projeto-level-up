@@ -536,6 +536,71 @@ body {
   min-width: 170px;
 }
 
+.weekdays-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.weekdays-label {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--ink-500);
+}
+
+.weekdays-picker {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.weekday-btn {
+  height: 34px;
+  padding: 0;
+  border-radius: 10px;
+  border: 1.5px solid var(--purple-200);
+  background: var(--surface);
+  color: var(--ink-500);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.1s ease, background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.weekday-btn:active {
+  transform: scale(0.92);
+}
+
+.weekday-btn.selected {
+  background: var(--purple-600);
+  border-color: var(--purple-600);
+  color: #FFFFFF;
+}
+
+.reminder-item-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.reminder-days-text {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-500);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rem-icon-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
 .reminders-list {
   display: flex;
   flex-direction: column;

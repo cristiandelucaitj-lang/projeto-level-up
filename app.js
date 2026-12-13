@@ -8,25 +8,30 @@
 
   const STORAGE_KEY = 'projeto_level_up_state_v1';
   const DEFAULT_PIN = '1234';
-  const APP_VERSION = 'v1.8';
-  const TUTORIAL_VERSION = 9;
+  const APP_VERSION = 'v1.9';
+  const TUTORIAL_VERSION = 10;
   const AVATARS = ['🚀', '🦁', '🦊', '🐼', '🦄', '🎮', '⚡', '🌟', '🐯', '🦋', '🎧', '⚽'];
+  const WEEKDAYS = [
+    { idx: 0, short: 'D', name: 'Dom', ics: 'SU' },
+    { idx: 1, short: 'S', name: 'Seg', ics: 'MO' },
+    { idx: 2, short: 'T', name: 'Ter', ics: 'TU' },
+    { idx: 3, short: 'Q', name: 'Qua', ics: 'WE' },
+    { idx: 4, short: 'Q', name: 'Qui', ics: 'TH' },
+    { idx: 5, short: 'S', name: 'Sex', ics: 'FR' },
+    { idx: 6, short: 'S', name: 'Sáb', ics: 'SA' }
+  ];
+  const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
 
   const TUTORIAL_WHATS_NEW = [
     {
-      icon: '🌙',
-      title: 'Modo Escuro Bonito!',
-      text: 'O app agora acompanha o modo escuro do celular sem ficar estranho. Você também pode escolher Claro, Escuro ou Automático no menu ☰.'
+      icon: '📅',
+      title: 'Lembretes com Dias da Semana!',
+      text: 'Agora você escolhe exatamente em quais dias da semana quer estudar (Seg a Sex, todos os dias, etc.), sempre mantendo pelo menos 1 lembrete ativo.'
     },
     {
-      icon: '🔓',
-      title: 'Avance no Seu Ritmo!',
-      text: 'Acabou as frases de hoje e quer continuar? Agora dá para liberar +2 frases novas extras ou ajustar seu ritmo no Perfil!'
-    },
-    {
-      icon: '⚡',
-      title: 'Tudo Mais Curto e Rápido',
-      text: 'As novidades agora aparecem 1 por vez e o guia do app ficou super enxuto para você ler em segundos.'
+      icon: '🔔',
+      title: 'Efeitos Sonoros Melhorados!',
+      text: 'Corrigimos o desbloqueio de áudio em celulares Android e iPhone para que os sons de acerto funcionem em qualquer aparelho.'
     }
   ];
 
@@ -215,7 +220,7 @@
         avatar: '🚀',
         reminderTime: '19:30',
         reminders: [
-          { id: 'rem-default', time: '19:30', label: 'Em família 🌙' }
+          { id: 'rem-default', time: '19:30', label: 'Em família 🌙', days: [...ALL_DAYS] }
         ],
         sfxEnabled: true,
         theme: 'auto', // 'auto' | 'light' | 'dark'
@@ -254,12 +259,17 @@
       if (!Array.isArray(parsed.profile && parsed.profile.reminders)) {
         const legacyTime = mergedProfile.reminderTime || '19:30';
         mergedProfile.reminders = [
-          { id: 'rem-default', time: legacyTime, label: 'Lembrete diário ⏰' }
+          { id: 'rem-default', time: legacyTime, label: 'Lembrete diário ⏰', days: [...ALL_DAYS] }
         ];
       } else {
         mergedProfile.reminders = parsed.profile.reminders
           .map(sanitizeReminder)
           .filter(Boolean);
+        if (mergedProfile.reminders.length === 0) {
+          mergedProfile.reminders = [
+            { id: 'rem-default', time: mergedProfile.reminderTime || '19:30', label: 'Em família 🌙', days: [...ALL_DAYS] }
+          ];
+        }
       }
 
       if (!['auto', 'light', 'dark'].includes(mergedProfile.theme)) {
@@ -317,6 +327,20 @@
     };
   }
 
+  function sanitizeDays(days) {
+    if (!Array.isArray(days)) return [...ALL_DAYS];
+    const clean = [...new Set(days.map((d) => parseInt(d, 10)).filter((d) => d >= 0 && d <= 6))].sort((a, b) => a - b);
+    return clean.length > 0 ? clean : [...ALL_DAYS];
+  }
+
+  function formatReminderDays(days) {
+    const clean = sanitizeDays(days);
+    if (clean.length === 7) return 'Todos os dias';
+    if (clean.length === 5 && clean.join(',') === '1,2,3,4,5') return 'Seg a Sex';
+    if (clean.length === 2 && clean.join(',') === '0,6') return 'Fim de semana';
+    return clean.map((idx) => WEEKDAYS[idx].name).join(', ');
+  }
+
   function sanitizeReminder(r) {
     if (!r || typeof r !== 'object') return null;
     const time = /^\d{2}:\d{2}$/.test(String(r.time || '')) ? String(r.time) : '19:30';
@@ -324,7 +348,8 @@
     return {
       id: String(r.id || generateId()),
       time,
-      label
+      label,
+      days: sanitizeDays(r.days)
     };
   }
 
@@ -777,6 +802,10 @@
       const end = new Date(start.getTime() + 10 * 60000);
 
       const labelPart = rem.label ? ` (${rem.label})` : '';
+      const days = sanitizeDays(rem.days);
+      const rrule = days.length === 7
+        ? 'RRULE:FREQ=DAILY'
+        : `RRULE:FREQ=WEEKLY;BYDAY=${days.map((idx) => WEEKDAYS[idx].ics).join(',')}`;
       const description = `Olá, ${cleanName}! Só 5 minutinhos para sua missão de inglês no Projeto Level Up${labelPart}. Repetição espaçada é o segredo da fluência! 🚀${appLink}`;
 
       icsLines.push(
@@ -785,7 +814,7 @@
         `DTSTAMP:${nowUtc}`,
         `DTSTART:${fmtLocal(start)}`,
         `DTEND:${fmtLocal(end)}`,
-        'RRULE:FREQ=DAILY',
+        rrule,
         `SUMMARY:${escapeICS(`🚀 Projeto Level Up${labelPart}`)}`,
         `DESCRIPTION:${escapeICS(description)}`,
         'BEGIN:VALARM',
@@ -976,34 +1005,71 @@
   }
 
   /* =========================================================
-     MICRO SOUND EFFECTS (Web Audio API — Zero External Files)
+     MICRO SOUND EFFECTS (Web Audio API — Mobile Gesture Unlocked)
   ========================================================= */
   let audioCtx = null;
 
-  function playTone(freq, duration, delay = 0, type = 'sine', volume = 0.08) {
-    if (!state.profile.sfxEnabled) return;
+  function ensureAudioContext() {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) return;
+    if (!AudioContextClass) return null;
+    if (!audioCtx) {
+      audioCtx = new AudioContextClass();
+    }
+    return audioCtx;
+  }
+
+  function unlockAudioContext() {
+    try {
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      // Play a 1-sample silent buffer inside user gesture to unlock iOS Safari & Android WebViews
+      const buffer = ctx.createBuffer(1, 1, 22050);
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(ctx.destination);
+      source.start(0);
+    } catch {
+      // Ignore unlock errors
+    }
+  }
+
+  ['pointerdown', 'touchstart', 'click'].forEach((evtName) => {
+    document.addEventListener(evtName, unlockAudioContext, { passive: true, once: true });
+  });
+
+  function playTone(freq, duration, delay = 0, type = 'sine', volume = 0.18) {
+    if (!state.profile.sfxEnabled) return;
 
     try {
-      if (!audioCtx) audioCtx = new AudioContextClass();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
 
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      const now = audioCtx.currentTime + delay;
+      const schedule = () => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const now = ctx.currentTime + delay;
 
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, now);
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
 
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.018);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + duration + 0.02);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.025);
+      };
+
+      if (ctx.state === 'suspended') {
+        ctx.resume().then(schedule).catch(() => {});
+      } else {
+        schedule();
+      }
     } catch {
       // Audio playback blocked or unsupported
     }
@@ -1011,20 +1077,20 @@
 
   function playSound(kind) {
     if (kind === 'easy') {
-      playTone(523.25, 0.14, 0, 'triangle', 0.09);
-      playTone(659.25, 0.14, 0.08, 'triangle', 0.09);
-      playTone(783.99, 0.22, 0.16, 'triangle', 0.1);
+      playTone(523.25, 0.14, 0, 'triangle', 0.18);
+      playTone(659.25, 0.14, 0.08, 'triangle', 0.18);
+      playTone(783.99, 0.24, 0.16, 'triangle', 0.2);
     } else if (kind === 'stuck') {
-      playTone(440, 0.15, 0, 'sine', 0.07);
-      playTone(493.88, 0.18, 0.09, 'sine', 0.07);
+      playTone(440, 0.15, 0, 'sine', 0.15);
+      playTone(493.88, 0.18, 0.09, 'sine', 0.15);
     } else if (kind === 'blank') {
-      playTone(330, 0.16, 0, 'sine', 0.06);
-      playTone(293.66, 0.2, 0.1, 'sine', 0.06);
+      playTone(330, 0.16, 0, 'sine', 0.14);
+      playTone(293.66, 0.2, 0.1, 'sine', 0.14);
     } else if (kind === 'complete') {
-      playTone(523.25, 0.16, 0, 'triangle', 0.1);
-      playTone(659.25, 0.16, 0.1, 'triangle', 0.1);
-      playTone(783.99, 0.16, 0.2, 'triangle', 0.1);
-      playTone(1046.5, 0.42, 0.3, 'triangle', 0.12);
+      playTone(523.25, 0.16, 0, 'triangle', 0.18);
+      playTone(659.25, 0.16, 0.1, 'triangle', 0.18);
+      playTone(783.99, 0.16, 0.2, 'triangle', 0.18);
+      playTone(1046.5, 0.42, 0.3, 'triangle', 0.22);
     }
   }
 
@@ -1146,6 +1212,7 @@
     onboardingTime: document.getElementById('onboarding-time'),
     onboardingReminderEditId: document.getElementById('onboarding-reminder-edit-id'),
     onboardingReminderLabel: document.getElementById('onboarding-reminder-label'),
+    onboardingWeekdays: document.getElementById('onboarding-weekdays'),
     btnOnboardingCancelRem: document.getElementById('btn-onboarding-cancel-rem'),
     btnOnboardingSaveRem: document.getElementById('btn-onboarding-save-rem'),
     onboardingRemindersList: document.getElementById('onboarding-reminders-list'),
@@ -1245,6 +1312,7 @@
     profileTime: document.getElementById('profile-time'),
     profileReminderEditId: document.getElementById('profile-reminder-edit-id'),
     profileReminderLabel: document.getElementById('profile-reminder-label'),
+    profileWeekdays: document.getElementById('profile-weekdays'),
     btnProfileCancelRem: document.getElementById('btn-profile-cancel-rem'),
     btnProfileSaveRem: document.getElementById('btn-profile-save-rem'),
     profileRemindersList: document.getElementById('profile-reminders-list'),
@@ -1325,6 +1393,10 @@
   let practiceTotalCount = 0;
   let selectedOnboardingAvatar = state.profile.avatar || '🚀';
   let selectedProfileAvatar = state.profile.avatar || '🚀';
+  let editorSelectedDays = {
+    onboarding: [...ALL_DAYS],
+    profile: [...ALL_DAYS]
+  };
   let celebrationFired = false;
   let adminDayFilter = 'all';
 
@@ -1417,6 +1489,7 @@
         editId: el.onboardingReminderEditId,
         time: el.onboardingTime,
         label: el.onboardingReminderLabel,
+        weekdays: el.onboardingWeekdays,
         cancelBtn: el.btnOnboardingCancelRem,
         saveBtn: el.btnOnboardingSaveRem,
         list: el.onboardingRemindersList,
@@ -1427,6 +1500,7 @@
       editId: el.profileReminderEditId,
       time: el.profileTime,
       label: el.profileReminderLabel,
+      weekdays: el.profileWeekdays,
       cancelBtn: el.btnProfileCancelRem,
       saveBtn: el.btnProfileSaveRem,
       list: el.profileRemindersList,
@@ -1434,11 +1508,45 @@
     };
   }
 
+  function renderWeekdayPicker(scope) {
+    const refs = getReminderRefs(scope);
+    if (!refs.weekdays) return;
+    const selected = editorSelectedDays[scope] || [...ALL_DAYS];
+    refs.weekdays.innerHTML = '';
+
+    WEEKDAYS.forEach((day) => {
+      const isSelected = selected.includes(day.idx);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `weekday-btn${isSelected ? ' selected' : ''}`;
+      btn.textContent = day.short;
+      btn.title = day.name;
+      btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+      btn.setAttribute('aria-label', day.name);
+      btn.addEventListener('click', () => {
+        const cur = editorSelectedDays[scope] || [...ALL_DAYS];
+        if (cur.includes(day.idx)) {
+          if (cur.length <= 1) {
+            showToast('Selecione pelo menos 1 dia da semana! 📅', 'warn');
+            return;
+          }
+          editorSelectedDays[scope] = cur.filter((d) => d !== day.idx);
+        } else {
+          editorSelectedDays[scope] = [...cur, day.idx].sort((a, b) => a - b);
+        }
+        renderWeekdayPicker(scope);
+      });
+      refs.weekdays.appendChild(btn);
+    });
+  }
+
   function resetReminderEditor(scope) {
     const refs = getReminderRefs(scope);
     refs.editId.value = '';
     refs.time.value = '19:30';
     refs.label.value = '';
+    editorSelectedDays[scope] = [...ALL_DAYS];
+    renderWeekdayPicker(scope);
     refs.saveBtn.textContent = '+ Salvar Lembrete';
     refs.cancelBtn.classList.add('hidden');
   }
@@ -1455,9 +1563,11 @@
     refs.list.innerHTML = '';
 
     if (list.length === 0) {
-      refs.list.innerHTML = '<div class="reminders-empty">Nenhum lembrete salvo ainda. Adicione um horário acima! ⏰</div>';
+      refs.list.innerHTML = '<div class="reminders-empty">Adicione pelo menos 1 lembrete obrigatório acima! ⏰</div>';
       return;
     }
+
+    const isLastReminder = list.length <= 1;
 
     list.forEach((rem) => {
       const row = document.createElement('div');
@@ -1465,17 +1575,26 @@
       row.innerHTML = `
         <div class="reminder-item-info">
           <span class="reminder-time-badge"></span>
-          <span class="reminder-label-text"></span>
+          <div class="reminder-item-meta">
+            <span class="reminder-label-text"></span>
+            <span class="reminder-days-text"></span>
+          </div>
         </div>
         <div class="reminder-item-actions">
           <button type="button" class="rem-icon-btn rem-ics-btn" title="Baixar este lembrete (.ics)" aria-label="Baixar lembrete na agenda">📅</button>
           <button type="button" class="rem-icon-btn rem-edit-btn" title="Editar lembrete" aria-label="Editar lembrete">✏️</button>
-          <button type="button" class="rem-icon-btn rem-del-btn" title="Excluir lembrete" aria-label="Excluir lembrete">🗑️</button>
+          <button type="button" class="rem-icon-btn rem-del-btn" title="${isLastReminder ? 'Pelo menos 1 lembrete é obrigatório' : 'Excluir lembrete'}" aria-label="Excluir lembrete">🗑️</button>
         </div>
       `;
 
       row.querySelector('.reminder-time-badge').textContent = rem.time;
       row.querySelector('.reminder-label-text').textContent = rem.label;
+      row.querySelector('.reminder-days-text').textContent = formatReminderDays(rem.days);
+
+      const delBtn = row.querySelector('.rem-del-btn');
+      if (isLastReminder) {
+        delBtn.style.opacity = '0.4';
+      }
 
       row.querySelector('.rem-ics-btn').addEventListener('click', () => {
         downloadRemindersICS(refs.nameInput.value.trim(), [rem]);
@@ -1485,12 +1604,18 @@
         refs.editId.value = rem.id;
         refs.time.value = rem.time;
         refs.label.value = rem.label;
+        editorSelectedDays[scope] = sanitizeDays(rem.days);
+        renderWeekdayPicker(scope);
         refs.saveBtn.textContent = 'Salvar Edição';
         refs.cancelBtn.classList.remove('hidden');
         refs.time.focus();
       });
 
-      row.querySelector('.rem-del-btn').addEventListener('click', () => {
+      delBtn.addEventListener('click', () => {
+        if (state.profile.reminders.length <= 1) {
+          showToast('Pelo menos 1 lembrete é obrigatório! Toque em ✏️ para alterar o horário ou os dias.', 'warn');
+          return;
+        }
         state.profile.reminders = state.profile.reminders.filter((item) => item.id !== rem.id);
         syncLegacyReminderTime();
         saveState();
@@ -1513,6 +1638,11 @@
       showToast('Escolha um horário para o lembrete! ⏰', 'warn');
       return;
     }
+    const days = sanitizeDays(editorSelectedDays[scope]);
+    if (days.length === 0) {
+      showToast('Selecione pelo menos 1 dia da semana! 📅', 'warn');
+      return;
+    }
     const label = refs.label.value.trim() || 'Hora do inglês 🚀';
     const editId = refs.editId.value.trim();
 
@@ -1523,17 +1653,18 @@
     if (editId) {
       const idx = state.profile.reminders.findIndex((r) => r.id === editId);
       if (idx !== -1) {
-        state.profile.reminders[idx] = { ...state.profile.reminders[idx], time, label };
-        showToast(`Lembrete das ${time} atualizado! ✏️`, 'success');
+        state.profile.reminders[idx] = { ...state.profile.reminders[idx], time, label, days };
+        showToast(`Lembrete das ${time} (${formatReminderDays(days)}) atualizado! ✏️`, 'success');
       }
     } else {
       const duplicate = state.profile.reminders.find((r) => r.time === time);
       if (duplicate) {
         duplicate.label = label;
+        duplicate.days = days;
         showToast(`Lembrete das ${time} atualizado! ⏰`, 'info');
       } else {
-        state.profile.reminders.push({ id: generateId(), time, label });
-        showToast(`Lembrete das ${time} salvo! 🎉`, 'success');
+        state.profile.reminders.push({ id: generateId(), time, label, days });
+        showToast(`Lembrete das ${time} (${formatReminderDays(days)}) salvo! 🎉`, 'success');
       }
     }
 
@@ -1703,6 +1834,7 @@
         selectedOnboardingAvatar = emoji;
         updateLiveHeaderPreview(el.onboardingName.value, emoji);
       });
+      renderWeekdayPicker('onboarding');
       renderRemindersList('onboarding');
       updateLiveHeaderPreview(el.onboardingName.value, selectedOnboardingAvatar);
       el.headerStreak.textContent = '0';
@@ -2490,6 +2622,10 @@
       showToast('Digite seu nome para começar! 😊', 'warn');
       return;
     }
+    if (!Array.isArray(state.profile.reminders) || state.profile.reminders.length === 0) {
+      showToast('Salve pelo menos 1 lembrete antes de começar! ⏰', 'warn');
+      return;
+    }
     state.profile.name = name;
     state.profile.avatar = selectedOnboardingAvatar;
     syncLegacyReminderTime();
@@ -2606,6 +2742,10 @@
       showToast('O nome não pode ficar vazio.', 'warn');
       return;
     }
+    if (!Array.isArray(state.profile.reminders) || state.profile.reminders.length === 0) {
+      showToast('Pelo menos 1 lembrete é obrigatório! Salve um horário acima. ⏰', 'warn');
+      return;
+    }
     state.profile.name = name;
     state.profile.avatar = selectedProfileAvatar;
     syncLegacyReminderTime();
@@ -2706,9 +2846,13 @@
   });
 
   el.menuItemSfx.addEventListener('click', () => {
+    unlockAudioContext();
     state.profile.sfxEnabled = !state.profile.sfxEnabled;
     saveState();
     updateSfxMenuUI();
+    if (state.profile.sfxEnabled) {
+      playSound('easy');
+    }
     showToast(state.profile.sfxEnabled ? '🔔 Efeitos sonoros ativados' : '🔕 Efeitos sonoros silenciados', 'info');
   });
 
@@ -2841,6 +2985,7 @@
   document.querySelectorAll('.srs-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       if (sessionQueue.length === 0) return;
+      unlockAudioContext();
       stopAllAudio();
 
       const rating = btn.getAttribute('data-rating');
