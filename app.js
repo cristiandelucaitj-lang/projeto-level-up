@@ -8,7 +8,7 @@
 
   const STORAGE_KEY = 'projeto_level_up_state_v1';
   const DEFAULT_PIN = '1234';
-  const APP_VERSION = 'v2.1';
+  const APP_VERSION = 'v2.2';
   const TUTORIAL_VERSION = 12;
   const AVATARS = ['🚀', '🦁', '🦊', '🐼', '🦄', '🎮', '⚡', '🌟', '🐯', '🦋', '🎧', '⚽'];
   const WEEKDAYS = [

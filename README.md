@@ -61,9 +61,10 @@ https://cristiandelucaitj-lang.github.io/projeto-level-up/
 ## Regras Permanentes para Futuras Alterações
 Sempre que qualquer mudança ou nova funcionalidade for feita neste projeto, seguir obrigatoriamente este checklist:
 
-1. **Sempre atualizar as versões e curar bem as novidades:**
+1. **Sempre atualizar as versões, manter o rodapé fixo e curar bem as novidades:**
+   - **Nunca retirar ou esconder o rodapé fixo discreto** (`Projeto Level Up vX.X • 100% Local & Privado 🛡️`), mantendo `.app-shell` ancorado em `top: 0; bottom: 0` e `.app-scroll-body` com `flex: 1 1 0%; min-height: 0;` para que o rodapé fique sempre visível em qualquer celular.
    - Incrementar `APP_VERSION` em `app.js` (exibida discretamente no rodapé fixo).
-   - Incrementar `TUTORIAL_VERSION` e atualizar `TUTORIAL_WHATS_NEW` em `app.js` com **no máximo 1 a 2 novidades realmente úteis para o usuário final** (nunca listar correções internas de bug ou detalhes técnicos nas novidades!).
+   - Incrementar `TUTORIAL_VERSION` e atualizar `TUTORIAL_WHATS_NEW` em `app.js` apenas quando houver **1 a 2 novidades realmente úteis para o usuário final** (nunca listar correções internas de bug ou detalhes técnicos nas novidades!).
    - Incrementar `CACHE_NAME` em `sw.js` para garantir que celulares com o app instalado baixem automaticamente a nova versão.
 2. **Manter o Tutorial Guiado sempre em dia:** revisar os passos de `TUTORIAL_STEPS` em `app.js` sempre que algum botão, tela ou comportamento mudar.
 3. **Linguagem natural e humana (sem indícios de IA):** evitar travessões (`—` / `–`) e frases artificiais em todos os textos visíveis ao usuário (`index.html`, `app.js`, `manifest.webmanifest`).
