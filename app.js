@@ -8,13 +8,13 @@
 
   const STORAGE_KEY = 'projeto_level_up_state_v1';
   const DEFAULT_PIN = '1234';
-  const TUTORIAL_VERSION = 2;
+  const TUTORIAL_VERSION = 3;
   const AVATARS = ['🚀', '🦁', '🦊', '🐼', '🦄', '🎮', '⚡', '🌟', '🐯', '🦋', '🎧', '⚽'];
 
   const TUTORIAL_WHATS_NEW = [
-    'Nova barra de avatares deslizável em uma única fileira.',
-    'Agora você pode salvar, editar e baixar vários lembretes diários.',
-    'Passo a passo atualizado de como instalar o atalho no Android e iPhone.'
+    'Instalação no Android melhorada e dica de abrir direto no Chrome ou Safari.',
+    'Seleção automática das vozes em inglês mais naturais disponíveis no aparelho.',
+    'Barra de avatares deslizável e vários lembretes diários com edição.'
   ];
 
   const TUTORIAL_STEPS = [
@@ -57,10 +57,11 @@
       title: 'Coloque o Ícone na Tela do Celular',
       desc: 'Você pode deixar o Projeto Level Up na tela inicial do seu celular igual a um aplicativo comum, sem ocupar quase nada de espaço.',
       items: [
-        { icon: '🤖', html: '<strong>Android (Chrome, Edge, Samsung Internet...):</strong> abra o menu do navegador nos <strong>3 pontinhos (⋮)</strong> ou <strong>3 risquinhos (☰)</strong> e procure uma opção parecida com <strong>"Instalar"</strong>, <strong>"Instalar aplicativo"</strong>, <strong>"Criar atalho"</strong> ou <strong>"Adicionar à tela inicial"</strong>. <em>O nome exato muda conforme o celular e o navegador, mas todos criam o ícone do app!</em>' },
-        { icon: '🍎', html: '<strong>iPhone / iPad (use o Safari):</strong> toque no botão <strong>Compartilhar (⬆️)</strong> na barra inferior, role a lista para baixo e toque em <strong>"Adicionar à Tela de Início"</strong>.' }
+        { icon: '🌐', html: '<strong>Primeiro passo importante:</strong> se você abriu o link clicando no WhatsApp, toque nos 3 pontinhos e escolha <strong>"Abrir no Chrome"</strong> (no Android) ou <strong>"Abrir no Safari"</strong> (no iPhone). Dentro do WhatsApp o celular não deixa instalar!' },
+        { icon: '🤖', html: '<strong>Android (Chrome, Edge, Samsung Internet...):</strong> toque nos <strong>3 pontinhos (⋮)</strong> ou <strong>3 risquinhos (☰)</strong> e procure <strong>"Instalar aplicativo"</strong>, <strong>"Instalar"</strong>, <strong>"Adicionar à tela inicial"</strong> ou <strong>"Criar atalho"</strong>. <em>O nome exato muda conforme o celular e o navegador, mas todos criam o ícone do app!</em>' },
+        { icon: '🍎', html: '<strong>iPhone / iPad (Safari):</strong> toque no botão <strong>Compartilhar (⬆️)</strong> na barra de baixo, role a lista e toque em <strong>"Adicionar à Tela de Início"</strong>.' }
       ],
-      tip: '🔄 Mesmo instalado como ícone, sempre que abrir o app com internet ele recebe as novidades automaticamente!'
+      tip: '🔄 Mesmo instalado como ícone ou atalho, sempre que abrir com internet ele recebe as novidades automaticamente!'
     },
     {
       icon: '🔑',
@@ -652,19 +653,43 @@
     }
   }
 
+  function scoreEnglishVoice(voice) {
+    let score = 0;
+    const name = (voice.name || '').toLowerCase();
+    const lang = (voice.lang || '').toLowerCase();
+
+    if (lang === 'en-us' || lang === 'en_us') score += 50;
+    else if (lang.startsWith('en')) score += 15;
+    else return -1;
+
+    // Prioritize natural/neural/network voices over robotic local fallbacks
+    if (/natural|neural|online|premium|enhanced/i.test(name)) score += 45;
+    if (/aria|ava|andrew|jenny|guy|emma|brian/i.test(name)) score += 35;
+    if (/google us english/i.test(name)) score += 32;
+    if (/network/i.test(name)) score += 28;
+    if (/samantha|alex|allison|nicky|aaron/i.test(name)) score += 22;
+    if (!voice.localService) score += 12;
+    if (/compact|espeak/i.test(name)) score -= 30;
+
+    return score;
+  }
+
   function pickEnglishUSVoice() {
     if (!cachedVoices.length && 'speechSynthesis' in window) {
       cachedVoices = window.speechSynthesis.getVoices() || [];
     }
-    const enUS = cachedVoices.filter((v) => /^en[-_]US$/i.test(v.lang));
-    if (enUS.length > 0) {
-      // Prefer high-quality natural voices when available
-      const preferred = enUS.find((v) =>
-        /google|samantha|aria|jenny|natural|enhanced|alex/i.test(v.name)
-      );
-      return preferred || enUS[0];
+    if (!cachedVoices.length) return null;
+
+    let bestVoice = null;
+    let bestScore = -1;
+    for (const v of cachedVoices) {
+      const s = scoreEnglishVoice(v);
+      if (s > bestScore) {
+        bestScore = s;
+        bestVoice = v;
+      }
     }
-    return cachedVoices.find((v) => /^en/i.test(v.lang)) || null;
+    return bestVoice;
   }
 
   function clearSpeakingButtons() {
