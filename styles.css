@@ -526,8 +526,13 @@ body {
 
 .reminder-editor-actions {
   display: flex;
-  justify-content: flex-end;
+  justify-content: center;
+  align-items: center;
   gap: 8px;
+}
+
+.reminder-editor-actions .btn {
+  min-width: 170px;
 }
 
 .reminders-list {
@@ -618,11 +623,61 @@ body {
 }
 
 /* =========================================================
-   ONBOARDING VIEW
+   ONBOARDING & PROFILE SUB-VIEWS (INSIDE UNIFIED APP SHELL)
 ========================================================= */
-.onboarding-view {
+.onboarding-view,
+.mission-view,
+.profile-view {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-view-card {
+  background: var(--surface);
+  border-radius: var(--radius-xl);
+  padding: 20px 18px 22px;
+  box-shadow: var(--shadow-card);
+  border: 2px solid rgba(124, 58, 237, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  animation: cardEnter 0.3s cubic-bezier(0.2, 1.12, 0.35, 1);
+}
+
+.profile-view-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--purple-100);
+}
+
+.profile-view-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.24rem;
+  color: var(--ink-900);
+}
+
+.profile-view-sub {
+  margin: 2px 0 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-500);
+}
+
+.profile-view-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.profile-submit-actions {
+  display: flex;
   justify-content: center;
-  padding: 8px 0;
+  margin-top: 2px;
 }
 
 .onboarding-card {
@@ -1544,7 +1599,7 @@ body {
   -webkit-backdrop-filter: blur(5px);
   z-index: 900;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
   padding: 12px;
   animation: fadeIn 0.2s ease;

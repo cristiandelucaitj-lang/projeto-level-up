@@ -23,118 +23,16 @@
 
   <div class="app-wrapper">
     <!-- =========================================================
-         TELA 1: BOAS-VINDAS / ONBOARDING
+         SHELL ÚNICO DO APP (CABEÇALHO E RODAPÉ FIXOS EM TODAS AS TELAS)
     ========================================================== -->
-    <section id="view-onboarding" class="view onboarding-view hidden" aria-label="Boas-vindas">
-      <div class="onboarding-card">
-        <div class="hero-badge" aria-hidden="true">🚀</div>
-        <div class="brand-pill">PROJETO LEVEL UP</div>
-        <h1 class="onboarding-title">Inglês em Família,<br />uma missão por dia!</h1>
-        <p class="onboarding-subtitle">
-          Pratique poucos minutos por dia, treine a pronúncia e suba de nível junto com quem você ama.
-        </p>
-
-        <div class="privacy-chip">
-          <span aria-hidden="true">🛡️</span>
-          <span>100% privado: tudo fica salvo só neste aparelho, sem login ou cadastro.</span>
-        </div>
-
-        <form id="onboarding-form" class="onboarding-form" novalidate>
-          <div class="field-group">
-            <div class="field-label-row">
-              <label class="field-label">Escolha seu avatar</label>
-              <span class="avatar-scroll-hint">Deslize →</span>
-            </div>
-            <div class="avatar-strip-wrap">
-              <div id="onboarding-avatars" class="avatar-picker" role="radiogroup" aria-label="Escolha seu avatar"></div>
-            </div>
-          </div>
-
-          <div class="field-group">
-            <label for="onboarding-name" class="field-label">Qual é o seu nome?</label>
-            <input
-              id="onboarding-name"
-              type="text"
-              class="text-input"
-              placeholder="Ex: Pai, Mãe, Gabriel, Duda, Tio..."
-              maxlength="28"
-              autocomplete="given-name"
-              required
-            />
-          </div>
-
-          <div class="field-group">
-            <label for="onboarding-time" class="field-label">Seus lembretes diários (pode salvar vários!)</label>
-
-            <div class="strategy-tip">
-              <div class="strategy-tip-title">💡 Segredo da fluência: só 5 minutos por dia!</div>
-              <p>
-                Escolha momentos estratégicos da sua rotina, como ao acordar, no intervalo da escola ou do trabalho, ou à noite. A <strong>repetição espaçada</strong> é o caminho mais natural para a fluência, igual uma criança que escuta pai e mãe todos os dias. E tem mais: <strong>cada desafio dos flashcards guarda uma surpresa no final! 🎁</strong>
-              </p>
-            </div>
-
-            <div class="quick-presets" aria-label="Sugestões rápidas de lembretes">
-              <button type="button" class="preset-chip" data-preset-target="onboarding" data-time="07:30" data-label="Ao acordar ☀️">+ 07:30 Ao acordar</button>
-              <button type="button" class="preset-chip" data-preset-target="onboarding" data-time="12:30" data-label="Intervalo 🎒">+ 12:30 Intervalo</button>
-              <button type="button" class="preset-chip" data-preset-target="onboarding" data-time="19:30" data-label="Em família 🌙">+ 19:30 Em família</button>
-            </div>
-
-            <div class="reminder-editor">
-              <input type="hidden" id="onboarding-reminder-edit-id" value="" />
-              <div class="reminder-inputs-row">
-                <input
-                  id="onboarding-time"
-                  type="time"
-                  class="text-input time-input"
-                  value="19:30"
-                  aria-label="Horário do lembrete"
-                />
-                <input
-                  id="onboarding-reminder-label"
-                  type="text"
-                  class="text-input"
-                  placeholder="Momento (ex: Intervalo)"
-                  maxlength="26"
-                  aria-label="Nome do lembrete"
-                />
-              </div>
-              <div class="reminder-editor-actions">
-                <button type="button" id="btn-onboarding-cancel-rem" class="btn btn-ghost btn-sm hidden">Cancelar</button>
-                <button type="button" id="btn-onboarding-save-rem" class="btn btn-teal btn-sm">
-                  + Salvar Lembrete
-                </button>
-              </div>
-            </div>
-
-            <div id="onboarding-reminders-list" class="reminders-list"></div>
-
-            <button type="button" id="btn-onboarding-ics" class="btn btn-outline-teal btn-sm btn-block">
-              📅 Salvar Lembretes na Agenda (.ics)
-            </button>
-          </div>
-
-          <button type="submit" class="btn btn-primary btn-lg btn-block">
-            Começar Minha Missão! 🚀
-          </button>
-
-          <button type="button" id="btn-onboarding-tutorial" class="btn btn-ghost btn-sm btn-block">
-            📖 Ver Tutorial: Como Funciona e Como Instalar no Celular
-          </button>
-        </form>
-      </div>
-    </section>
-
-    <!-- =========================================================
-         TELA 2: ÁREA PRINCIPAL DE MISSÃO (SEM SPOILERS)
-    ========================================================== -->
-    <div id="view-app" class="view app-shell hidden">
+    <div id="view-app" class="view app-shell">
       <!-- Fixed Top Bar -->
       <header class="topbar">
-        <button type="button" id="btn-open-profile" class="profile-chip" title="Editar perfil e lembretes">
+        <button type="button" id="btn-open-profile" class="profile-chip" title="Seu perfil e lembretes">
           <span id="header-avatar" class="profile-avatar" aria-hidden="true">🚀</span>
           <span class="profile-meta">
             <span class="profile-greeting">Olá,</span>
-            <strong id="header-name" class="profile-name">Jogador</strong>
+            <strong id="header-name" class="profile-name">Visitante</strong>
           </span>
         </button>
 
@@ -178,231 +76,330 @@
       </header>
 
       <!-- Scrollable Body Area -->
-      <div class="app-scroll-body">
-        <!-- Mission Status Strip -->
-        <section class="mission-strip" aria-label="Progresso da missão de hoje">
-          <div class="mission-strip-top">
-            <span id="mission-day-badge" class="day-badge">🎯 Dia 1 da Missão</span>
-            <span id="mastered-badge" class="mastered-pill">⭐ 0 dominados</span>
-          </div>
+      <div id="app-scroll-body" class="app-scroll-body">
+        <!-- =========================================================
+             SUB-TELA 1: BOAS-VINDAS / ONBOARDING (MESMO PADRÃO DO APP)
+        ========================================================== -->
+        <section id="view-onboarding" class="onboarding-view hidden" aria-label="Boas-vindas">
+          <div class="onboarding-card">
+            <div class="hero-badge" aria-hidden="true">🚀</div>
+            <div class="brand-pill">PROJETO LEVEL UP</div>
+            <h1 class="onboarding-title">Inglês em Família,<br />uma missão por dia!</h1>
+            <p class="onboarding-subtitle">
+              Pratique poucos minutos por dia, treine a pronúncia e suba de nível junto com quem você ama.
+            </p>
 
-          <div class="progress-wrap">
-            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar-track">
-              <div id="progress-bar-fill" class="progress-fill" style="width: 0%"></div>
+            <div class="privacy-chip">
+              <span aria-hidden="true">🛡️</span>
+              <span>100% privado: tudo fica salvo só neste aparelho, sem login ou cadastro.</span>
             </div>
-            <span id="progress-label" class="progress-label">0 de 0 hoje</span>
+
+            <form id="onboarding-form" class="onboarding-form" novalidate>
+              <div class="field-group">
+                <div class="field-label-row">
+                  <label class="field-label">Escolha seu avatar</label>
+                  <span class="avatar-scroll-hint">Deslize →</span>
+                </div>
+                <div class="avatar-strip-wrap">
+                  <div id="onboarding-avatars" class="avatar-picker" role="radiogroup" aria-label="Escolha seu avatar"></div>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label for="onboarding-name" class="field-label">Qual é o seu nome?</label>
+                <input
+                  id="onboarding-name"
+                  type="text"
+                  class="text-input"
+                  placeholder="Ex: Pai, Mãe, Gabriel, Duda, Tio..."
+                  maxlength="28"
+                  autocomplete="given-name"
+                  required
+                />
+              </div>
+
+              <div class="field-group">
+                <label for="onboarding-time" class="field-label">Seus lembretes diários (pode salvar vários!)</label>
+
+                <div class="strategy-tip">
+                  <div class="strategy-tip-title">💡 Segredo da fluência: só 5 minutos por dia!</div>
+                  <p>
+                    Escolha momentos estratégicos da sua rotina, como ao acordar, no intervalo da escola ou do trabalho, ou à noite. A <strong>repetição espaçada</strong> é o caminho mais natural para a fluência, igual uma criança que escuta pai e mãe todos os dias. E tem mais: <strong>cada desafio dos flashcards guarda uma surpresa no final! 🎁</strong>
+                  </p>
+                </div>
+
+                <div class="reminder-editor">
+                  <input type="hidden" id="onboarding-reminder-edit-id" value="" />
+                  <div class="reminder-inputs-row">
+                    <input
+                      id="onboarding-time"
+                      type="time"
+                      class="text-input time-input"
+                      value="19:30"
+                      aria-label="Horário do lembrete"
+                    />
+                    <input
+                      id="onboarding-reminder-label"
+                      type="text"
+                      class="text-input"
+                      placeholder="Momento (ex: Intervalo)"
+                      maxlength="26"
+                      aria-label="Nome do lembrete"
+                    />
+                  </div>
+                  <div class="reminder-editor-actions">
+                    <button type="button" id="btn-onboarding-cancel-rem" class="btn btn-ghost btn-sm hidden">Cancelar</button>
+                    <button type="button" id="btn-onboarding-save-rem" class="btn btn-teal btn-sm">
+                      + Salvar Lembrete
+                    </button>
+                  </div>
+                </div>
+
+                <div id="onboarding-reminders-list" class="reminders-list"></div>
+
+                <button type="button" id="btn-onboarding-ics" class="btn btn-outline-teal btn-sm btn-block">
+                  📅 Salvar Lembretes na Agenda (.ics)
+                </button>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-lg btn-block">
+                Começar Minha Missão! 🚀
+              </button>
+
+              <button type="button" id="btn-onboarding-tutorial" class="btn btn-ghost btn-sm btn-block">
+                📖 Ver Tutorial: Como Funciona e Como Instalar no Celular
+              </button>
+            </form>
           </div>
         </section>
 
-        <!-- Practice Mode Banner (only shown during Repeat Today's Lessons) -->
-        <div id="practice-banner" class="practice-banner hidden">
-          <span>🔁 <strong>Treino extra:</strong> repetindo as frases de hoje</span>
-          <button type="button" id="btn-exit-practice" class="btn-link-sm">Voltar ao resumo</button>
+        <!-- =========================================================
+             SUB-TELA 2: ÁREA PRINCIPAL DE MISSÃO
+        ========================================================== -->
+        <div id="view-mission" class="mission-view hidden">
+          <!-- Mission Status Strip -->
+          <section class="mission-strip" aria-label="Progresso da missão de hoje">
+            <div class="mission-strip-top">
+              <span id="mission-day-badge" class="day-badge">🎯 Dia 1 da Missão</span>
+              <span id="mastered-badge" class="mastered-pill">⭐ 0 dominados</span>
+            </div>
+
+            <div class="progress-wrap">
+              <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar-track">
+                <div id="progress-bar-fill" class="progress-fill" style="width: 0%"></div>
+              </div>
+              <span id="progress-label" class="progress-label">0 de 0 hoje</span>
+            </div>
+          </section>
+
+          <!-- Practice Mode Banner (only shown during Repeat Today's Lessons) -->
+          <div id="practice-banner" class="practice-banner hidden">
+            <span>🔁 <strong>Treino extra:</strong> repetindo as frases de hoje</span>
+            <button type="button" id="btn-exit-practice" class="btn-link-sm">Voltar ao resumo</button>
+          </div>
+
+          <!-- Active Mission Flashcard Arena -->
+          <main id="mission-arena" class="mission-arena">
+            <article id="flashcard" class="flashcard">
+              <div class="card-header">
+                <span id="card-counter" class="card-counter">Cartão 1 de 2</span>
+                <span id="card-level-badge" class="level-badge">Novo ✨</span>
+              </div>
+
+              <div class="card-phrase-wrap">
+                <span class="phrase-tag">🇬🇧 OUÇA E PRATIQUE</span>
+                <h2 id="card-english" class="card-english">It's okay to eat fish.</h2>
+              </div>
+
+              <!-- Audio Buttons -->
+              <div class="audio-controls">
+                <button type="button" id="btn-speak-normal" class="btn btn-audio btn-audio-normal">
+                  <span class="audio-label">Ouvir Normal 🔊</span>
+                  <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+                </button>
+                <button type="button" id="btn-speak-slow" class="btn btn-audio btn-audio-slow">
+                  <span class="audio-label">Modo Tartaruga 🐢</span>
+                  <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+                </button>
+              </div>
+
+              <!-- Reveal Button -->
+              <div id="reveal-area" class="reveal-area">
+                <button type="button" id="btn-reveal" class="btn btn-orange btn-lg btn-block">
+                  Revelar Dica e Tradução 👀
+                </button>
+              </div>
+
+              <!-- Revealed Hint, Translation & Spaced Repetition Feedback -->
+              <div id="card-answer" class="card-answer hidden">
+                <div class="answer-box pronunciation-box">
+                  <span class="answer-tag">🗣️ Pronúncia escrita</span>
+                  <p id="card-pronunciation" class="pronunciation-text"></p>
+                </div>
+
+                <div class="answer-box translation-box">
+                  <span class="answer-tag">🇧🇷 Tradução</span>
+                  <p id="card-translation" class="translation-text"></p>
+                </div>
+
+                <div class="srs-section">
+                  <p class="srs-prompt">Como você se saiu nessa frase?</p>
+                  <div class="srs-grid">
+                    <button type="button" class="btn srs-btn srs-blank" data-rating="blank">
+                      <span class="srs-title">Deu branco 😅</span>
+                      <span class="srs-sub">Volta hoje mesmo</span>
+                    </button>
+                    <button type="button" class="btn srs-btn srs-stuck" data-rating="stuck">
+                      <span class="srs-title">Deu uma travada 🤔</span>
+                      <span class="srs-sub">Volta amanhã</span>
+                    </button>
+                    <button type="button" class="btn srs-btn srs-easy" data-rating="easy">
+                      <span class="srs-title">Moleza! 😎</span>
+                      <span id="srs-easy-sub" class="srs-sub">Volta em 2 dias</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </main>
+
+          <!-- Celebration & Progress Screen (No cards pending for today) -->
+          <section id="mission-complete" class="mission-complete hidden" aria-label="Missão cumprida">
+            <div class="complete-card">
+              <div class="trophy-burst" aria-hidden="true">
+                <span class="trophy-emoji">🏆</span>
+              </div>
+              <h2 class="complete-title">Missão cumprida por hoje! Volte amanhã 🚀</h2>
+              <p id="complete-subtitle" class="complete-subtitle">
+                Mandou super bem! Seu cérebro já está guardando tudo no lugar certo.
+              </p>
+
+              <div class="complete-stats">
+                <div class="mini-stat">
+                  <span class="mini-stat-icon" aria-hidden="true">🔥</span>
+                  <strong id="complete-streak">1</strong>
+                  <span>Dias seguidos</span>
+                </div>
+                <div class="mini-stat">
+                  <span class="mini-stat-icon" aria-hidden="true">✅</span>
+                  <strong id="complete-reviewed">0</strong>
+                  <span>Revisões hoje</span>
+                </div>
+                <div class="mini-stat">
+                  <span class="mini-stat-icon" aria-hidden="true">⭐</span>
+                  <strong id="complete-mastered">0</strong>
+                  <span>Dominados</span>
+                </div>
+              </div>
+
+              <!-- Mission Progress Breakdown (Spoiler-Free: unlocked cards only) -->
+              <div class="complete-progress-panel">
+                <div class="progress-panel-head">
+                  <span class="progress-panel-title">📈 Evolução até o Dia <span id="complete-day-num">1</span></span>
+                  <span id="complete-unlocked-ratio" class="progress-panel-ratio">0 frases liberadas</span>
+                </div>
+                <div class="level-bars-grid">
+                  <div class="level-pill-stat">
+                    <span class="lp-dot lp-learning"></span>
+                    <span>Aprendendo</span>
+                    <strong id="stat-learning-count">0</strong>
+                  </div>
+                  <div class="level-pill-stat">
+                    <span class="lp-dot lp-strong"></span>
+                    <span>Quase lá</span>
+                    <strong id="stat-strong-count">0</strong>
+                  </div>
+                  <div class="level-pill-stat">
+                    <span class="lp-dot lp-mastered"></span>
+                    <span>Dominadas</span>
+                    <strong id="stat-mastered-count">0</strong>
+                  </div>
+                </div>
+                <div id="complete-phrases-list" class="complete-phrases-list"></div>
+              </div>
+
+              <!-- Action Buttons on Completion -->
+              <div class="complete-actions">
+                <button type="button" id="btn-repeat-today" class="btn btn-primary btn-block">
+                  🔁 Repetir lições de hoje
+                </button>
+                <button type="button" id="btn-view-reminders" class="btn btn-outline-teal btn-block">
+                  ⏰ Ver lembretes (<span id="complete-reminder-count">1</span>)
+                </button>
+              </div>
+            </div>
+          </section>
         </div>
 
-        <!-- Active Mission Flashcard Arena -->
-        <main id="mission-arena" class="mission-arena">
-          <article id="flashcard" class="flashcard">
-            <div class="card-header">
-              <span id="card-counter" class="card-counter">Cartão 1 de 2</span>
-              <span id="card-level-badge" class="level-badge">Novo ✨</span>
-            </div>
-
-            <div class="card-phrase-wrap">
-              <span class="phrase-tag">🇬🇧 OUÇA E PRATIQUE</span>
-              <h2 id="card-english" class="card-english">It's okay to eat fish.</h2>
-            </div>
-
-            <!-- Audio Buttons -->
-            <div class="audio-controls">
-              <button type="button" id="btn-speak-normal" class="btn btn-audio btn-audio-normal">
-                <span class="audio-label">Ouvir Normal 🔊</span>
-                <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>
-              </button>
-              <button type="button" id="btn-speak-slow" class="btn btn-audio btn-audio-slow">
-                <span class="audio-label">Modo Tartaruga 🐢</span>
-                <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>
-              </button>
-            </div>
-
-            <!-- Reveal Button -->
-            <div id="reveal-area" class="reveal-area">
-              <button type="button" id="btn-reveal" class="btn btn-orange btn-lg btn-block">
-                Revelar Dica e Tradução 👀
-              </button>
-            </div>
-
-            <!-- Revealed Hint, Translation & Spaced Repetition Feedback -->
-            <div id="card-answer" class="card-answer hidden">
-              <div class="answer-box pronunciation-box">
-                <span class="answer-tag">🗣️ Pronúncia escrita</span>
-                <p id="card-pronunciation" class="pronunciation-text"></p>
+        <!-- =========================================================
+             SUB-TELA 3: SEU PERFIL E LEMBRETES (NO MESMO PADRÃO DO APP)
+        ========================================================== -->
+        <section id="view-profile" class="profile-view hidden" aria-label="Seu perfil e lembretes">
+          <div class="profile-view-card">
+            <div class="profile-view-head">
+              <div>
+                <h2 class="profile-view-title">Seu Perfil e Lembretes</h2>
+                <p class="profile-view-sub">Personalize seu avatar, nome e horários de estudo</p>
               </div>
+              <button type="button" id="btn-close-profile-view" class="btn btn-ghost btn-sm">← Voltar</button>
+            </div>
 
-              <div class="answer-box translation-box">
-                <span class="answer-tag">🇧🇷 Tradução</span>
-                <p id="card-translation" class="translation-text"></p>
-              </div>
-
-              <div class="srs-section">
-                <p class="srs-prompt">Como você se saiu nessa frase?</p>
-                <div class="srs-grid">
-                  <button type="button" class="btn srs-btn srs-blank" data-rating="blank">
-                    <span class="srs-title">Deu branco 😅</span>
-                    <span class="srs-sub">Volta hoje mesmo</span>
-                  </button>
-                  <button type="button" class="btn srs-btn srs-stuck" data-rating="stuck">
-                    <span class="srs-title">Deu uma travada 🤔</span>
-                    <span class="srs-sub">Volta amanhã</span>
-                  </button>
-                  <button type="button" class="btn srs-btn srs-easy" data-rating="easy">
-                    <span class="srs-title">Moleza! 😎</span>
-                    <span id="srs-easy-sub" class="srs-sub">Volta em 2 dias</span>
-                  </button>
+            <form id="profile-form" class="profile-view-form">
+              <div class="field-group">
+                <div class="field-label-row">
+                  <label class="field-label">Avatar</label>
+                  <span class="avatar-scroll-hint">Deslize →</span>
+                </div>
+                <div class="avatar-strip-wrap">
+                  <div id="profile-avatars" class="avatar-picker" role="radiogroup" aria-label="Escolha seu avatar"></div>
                 </div>
               </div>
-            </div>
-          </article>
-        </main>
 
-        <!-- Celebration & Progress Screen (No cards pending for today) -->
-        <section id="mission-complete" class="mission-complete hidden" aria-label="Missão cumprida">
-          <div class="complete-card">
-            <div class="trophy-burst" aria-hidden="true">
-              <span class="trophy-emoji">🏆</span>
-            </div>
-            <h2 class="complete-title">Missão cumprida por hoje! Volte amanhã 🚀</h2>
-            <p id="complete-subtitle" class="complete-subtitle">
-              Mandou super bem! Seu cérebro já está guardando tudo no lugar certo.
-            </p>
+              <div class="field-group">
+                <label for="profile-name" class="field-label">Seu nome</label>
+                <input id="profile-name" type="text" class="text-input" maxlength="28" required />
+              </div>
 
-            <div class="complete-stats">
-              <div class="mini-stat">
-                <span class="mini-stat-icon" aria-hidden="true">🔥</span>
-                <strong id="complete-streak">1</strong>
-                <span>Dias seguidos</span>
-              </div>
-              <div class="mini-stat">
-                <span class="mini-stat-icon" aria-hidden="true">✅</span>
-                <strong id="complete-reviewed">0</strong>
-                <span>Revisões hoje</span>
-              </div>
-              <div class="mini-stat">
-                <span class="mini-stat-icon" aria-hidden="true">⭐</span>
-                <strong id="complete-mastered">0</strong>
-                <span>Dominados</span>
-              </div>
-            </div>
+              <div id="profile-reminders-section" class="field-group">
+                <label for="profile-time" class="field-label">Meus lembretes salvos</label>
 
-            <!-- Mission Progress Breakdown (Spoiler-Free: unlocked cards only) -->
-            <div class="complete-progress-panel">
-              <div class="progress-panel-head">
-                <span class="progress-panel-title">📈 Evolução até o Dia <span id="complete-day-num">1</span></span>
-                <span id="complete-unlocked-ratio" class="progress-panel-ratio">0 frases liberadas</span>
-              </div>
-              <div class="level-bars-grid">
-                <div class="level-pill-stat">
-                  <span class="lp-dot lp-learning"></span>
-                  <span>Aprendendo</span>
-                  <strong id="stat-learning-count">0</strong>
+                <div class="strategy-tip strategy-tip-compact">
+                  💡 <strong>5 minutos por dia</strong> em momentos estratégicos (ao acordar, intervalo da escola/trabalho ou à noite): a repetição espaçada leva à fluência de forma natural, e cada desafio tem uma <strong>surpresa no fim! 🎁</strong>
                 </div>
-                <div class="level-pill-stat">
-                  <span class="lp-dot lp-strong"></span>
-                  <span>Quase lá</span>
-                  <strong id="stat-strong-count">0</strong>
-                </div>
-                <div class="level-pill-stat">
-                  <span class="lp-dot lp-mastered"></span>
-                  <span>Dominadas</span>
-                  <strong id="stat-mastered-count">0</strong>
-                </div>
-              </div>
-              <div id="complete-phrases-list" class="complete-phrases-list"></div>
-            </div>
 
-            <!-- Action Buttons on Completion -->
-            <div class="complete-actions">
-              <button type="button" id="btn-repeat-today" class="btn btn-primary btn-block">
-                🔁 Repetir lições de hoje
+                <div class="reminder-editor">
+                  <input type="hidden" id="profile-reminder-edit-id" value="" />
+                  <div class="reminder-inputs-row">
+                    <input id="profile-time" type="time" class="text-input time-input" value="19:30" aria-label="Horário do lembrete" />
+                    <input id="profile-reminder-label" type="text" class="text-input" placeholder="Momento (ex: Ao acordar)" maxlength="26" aria-label="Nome do lembrete" />
+                  </div>
+                  <div class="reminder-editor-actions">
+                    <button type="button" id="btn-profile-cancel-rem" class="btn btn-ghost btn-sm hidden">Cancelar</button>
+                    <button type="button" id="btn-profile-save-rem" class="btn btn-teal btn-sm">
+                      + Salvar Lembrete
+                    </button>
+                  </div>
+                </div>
+
+                <div id="profile-reminders-list" class="reminders-list"></div>
+              </div>
+
+              <button type="button" id="btn-profile-ics" class="btn btn-outline-teal btn-sm btn-block">
+                📅 Baixar Todos os Lembretes na Agenda (.ics)
               </button>
-              <button type="button" id="btn-view-reminders" class="btn btn-outline-teal btn-block">
-                ⏰ Ver lembretes (<span id="complete-reminder-count">1</span>)
-              </button>
-            </div>
+
+              <div class="profile-submit-actions">
+                <button type="submit" class="btn btn-primary btn-block">Salvar Perfil ✨</button>
+              </div>
+            </form>
           </div>
         </section>
       </div>
 
       <!-- Fixed Footer -->
       <footer class="app-footer">
-        <span>Projeto Level Up • 100% Local &amp; Privado 🛡️</span>
+        <span>Projeto Level Up <strong id="app-version-label">v1.6</strong> • 100% Local &amp; Privado 🛡️</span>
       </footer>
-    </div>
-  </div>
-
-  <!-- =========================================================
-       MODAL: PERFIL E LEMBRETE
-  ========================================================== -->
-  <div id="modal-profile" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-profile-title">
-    <div class="modal-sheet">
-      <div class="modal-header">
-        <h2 id="modal-profile-title">Seu Perfil e Lembrete</h2>
-        <button type="button" class="close-btn" data-close-modal="modal-profile" aria-label="Fechar">✕</button>
-      </div>
-      <form id="profile-form" class="modal-body">
-        <div class="field-group">
-          <div class="field-label-row">
-            <label class="field-label">Avatar</label>
-            <span class="avatar-scroll-hint">Deslize →</span>
-          </div>
-          <div class="avatar-strip-wrap">
-            <div id="profile-avatars" class="avatar-picker" role="radiogroup" aria-label="Escolha seu avatar"></div>
-          </div>
-        </div>
-        <div class="field-group">
-          <label for="profile-name" class="field-label">Seu nome</label>
-          <input id="profile-name" type="text" class="text-input" maxlength="28" required />
-        </div>
-
-        <div id="profile-reminders-section" class="field-group">
-          <label for="profile-time" class="field-label">Meus lembretes salvos</label>
-
-          <div class="strategy-tip strategy-tip-compact">
-            💡 <strong>5 minutos por dia</strong> em momentos estratégicos (ao acordar, intervalo da escola/trabalho ou à noite): a repetição espaçada leva à fluência de forma natural, e cada desafio tem uma <strong>surpresa no fim! 🎁</strong>
-          </div>
-
-          <div class="quick-presets" aria-label="Sugestões rápidas de lembretes">
-            <button type="button" class="preset-chip" data-preset-target="profile" data-time="07:30" data-label="Ao acordar ☀️">+ 07:30 Ao acordar</button>
-            <button type="button" class="preset-chip" data-preset-target="profile" data-time="12:30" data-label="Intervalo 🎒">+ 12:30 Intervalo</button>
-            <button type="button" class="preset-chip" data-preset-target="profile" data-time="19:30" data-label="Em família 🌙">+ 19:30 Em família</button>
-          </div>
-
-          <div class="reminder-editor">
-            <input type="hidden" id="profile-reminder-edit-id" value="" />
-            <div class="reminder-inputs-row">
-              <input id="profile-time" type="time" class="text-input time-input" value="19:30" aria-label="Horário do lembrete" />
-              <input id="profile-reminder-label" type="text" class="text-input" placeholder="Momento (ex: Ao acordar)" maxlength="26" aria-label="Nome do lembrete" />
-            </div>
-            <div class="reminder-editor-actions">
-              <button type="button" id="btn-profile-cancel-rem" class="btn btn-ghost btn-sm hidden">Cancelar</button>
-              <button type="button" id="btn-profile-save-rem" class="btn btn-teal btn-sm">
-                + Salvar Lembrete
-              </button>
-            </div>
-          </div>
-
-          <div id="profile-reminders-list" class="reminders-list"></div>
-        </div>
-
-        <button type="button" id="btn-profile-ics" class="btn btn-outline-teal btn-sm btn-block">
-          📅 Baixar Todos os Lembretes na Agenda (.ics)
-        </button>
-
-        <div class="modal-actions">
-          <button type="button" class="btn btn-ghost" data-close-modal="modal-profile">Cancelar</button>
-          <button type="submit" class="btn btn-primary">Salvar Perfil</button>
-        </div>
-      </form>
     </div>
   </div>
 

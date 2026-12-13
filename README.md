@@ -29,7 +29,8 @@ https://cristiandelucaitj-lang.github.io/projeto-level-up/
      - **Painel de evolução (sem spoilers):** resumo das frases liberadas até hoje (Aprendendo, Quase lá e Dominadas), com toque rápido para ouvir a pronúncia e ver quando cada frase volta.
      - **Botão "🔁 Repetir lições de hoje":** inicia um modo de treino extra com as frases liberadas até hoje sem alterar o agendamento SRS.
      - **Botão "⏰ Ver lembretes":** abre diretamente a área de lembretes salvos para visualizar, editar, adicionar ou exportar.
-   - **Layout estilo app nativo:** cabeçalho e rodapé fixos na tela, rolando apenas o corpo central.
+   - **Layout estilo app nativo unificado:** cabeçalho e rodapé fixos presentes desde a tela inicial (boas-vindas), na missão e na tela de Perfil e Lembretes, permitindo ver o avatar e o nome ganhando vida ao vivo no topo e eliminando espaços vazios no topo.
+   - **Versão visível no rodapé (`APP_VERSION`):** exibe discretamente a versão atual no rodapé fixo para o usuário acompanhar cada atualização.
 3. **Repetição Espaçada (SRS):**
    - **Deu branco 😅:** reseta para nível 0 e volta no final da fila de hoje.
    - **Deu uma travada 🤔:** mantém o nível atual (ou sobe para 1) e volta amanhã (`+1 dia`).
@@ -47,10 +48,13 @@ https://cristiandelucaitj-lang.github.io/projeto-level-up/
 ## Regras Permanentes para Futuras Alterações
 Sempre que qualquer mudança ou nova funcionalidade for feita neste projeto, seguir obrigatoriamente este checklist:
 
-1. **Atualizar o Tutorial Guiado:** revisar os passos de `TUTORIAL_STEPS`, atualizar `TUTORIAL_WHATS_NEW` e incrementar `TUTORIAL_VERSION` em `app.js` para acender o alerta `!` no botão `❓`.
-2. **Linguagem natural e humana (sem indícios de IA):** evitar travessões (`—` / `–`) e frases artificiais em todos os textos visíveis ao usuário (`index.html`, `app.js`, `manifest.webmanifest`).
-3. **Mobile-first sem scroll horizontal:** testar todos os componentes pensando em telas de 320px a 430px, mantendo containers contidos (`minmax(0, 1fr)`, `flex-wrap`, barras horizontais internas quando necessário).
-4. **Atualização automática do PWA:** incrementar `CACHE_NAME` em `sw.js` sempre que arquivos estáticos forem modificados, garantindo que celulares com o app instalado recebam a versão nova ao abrir com internet.
+1. **Sempre atualizar as versões para o usuário enxergar as mudanças:**
+   - Incrementar `APP_VERSION` em `app.js` (exibida discretamente no rodapé fixo).
+   - Incrementar `TUTORIAL_VERSION` e atualizar `TUTORIAL_WHATS_NEW` em `app.js` para acender o alerta `!` no botão `❓` e mostrar o modal exclusivo de novidades.
+   - Incrementar `CACHE_NAME` em `sw.js` para garantir que celulares com o app instalado baixem automaticamente a nova versão.
+2. **Manter o Tutorial Guiado sempre em dia:** revisar os passos de `TUTORIAL_STEPS` em `app.js` sempre que algum botão, tela ou comportamento mudar.
+3. **Linguagem natural e humana (sem indícios de IA):** evitar travessões (`—` / `–`) e frases artificiais em todos os textos visíveis ao usuário (`index.html`, `app.js`, `manifest.webmanifest`).
+4. **Mobile-first sem scroll horizontal:** testar todos os componentes pensando em telas de 320px a 430px, mantendo containers contidos (`minmax(0, 1fr)`, `flex-wrap`, barras horizontais internas quando necessário) e botões de ação bem alinhados e centralizados.
 5. **Privacidade intacta:** nunca adicionar rastreadores, analytics externos ou armazenamento de dados da família fora do `localStorage`.
 
 ---

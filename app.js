@@ -8,14 +8,15 @@
 
   const STORAGE_KEY = 'projeto_level_up_state_v1';
   const DEFAULT_PIN = '1234';
-  const TUTORIAL_VERSION = 6;
+  const APP_VERSION = 'v1.6';
+  const TUTORIAL_VERSION = 7;
   const AVATARS = ['🚀', '🦁', '🦊', '🐼', '🦄', '🎮', '⚡', '🌟', '🐯', '🦋', '🎧', '⚽'];
 
   const TUTORIAL_WHATS_NEW = [
-    { icon: '🔁', text: 'Novo botão "Repetir lições de hoje" para treinar de novo quando quiser após concluir a missão.' },
-    { icon: '📈', text: 'Painel de evolução na tela final mostrando seu progresso em cada frase liberada até hoje.' },
-    { icon: '⏰', text: 'Botão "Ver lembretes" abrindo direto seus horários salvos para visualizar, editar ou adicionar novos.' },
-    { icon: '📱', text: 'Cabeçalho e rodapé agora ficam fixos na tela, deixando a navegação muito mais confortável.' }
+    { icon: '✨', text: 'Tela de Perfil e Lembretes agora segue o mesmo padrão limpo do app, sem espaço vazio no topo.' },
+    { icon: '🚀', text: 'Cabeçalho e rodapé fixos desde a tela inicial, mostrando seu avatar e nome ganhando vida na hora.' },
+    { icon: '⏰', text: 'Editor de lembretes mais limpo, sem horários fixos poluindo a tela e com o botão de salvar centralizado.' },
+    { icon: '🏷️', text: 'Versão atual exibida discretamente no rodapé para você acompanhar cada melhoria.' }
   ];
 
   // Mapa de áudios neurais reproduzidos sob demanda online (com fallback offline automático)
@@ -964,7 +965,11 @@
   ========================================================= */
   const el = {
     viewOnboarding: document.getElementById('view-onboarding'),
+    viewMission: document.getElementById('view-mission'),
+    viewProfile: document.getElementById('view-profile'),
     viewApp: document.getElementById('view-app'),
+    appScrollBody: document.getElementById('app-scroll-body'),
+    appVersionLabel: document.getElementById('app-version-label'),
 
     // Onboarding
     onboardingForm: document.getElementById('onboarding-form'),
@@ -1028,8 +1033,8 @@
     btnViewReminders: document.getElementById('btn-view-reminders'),
     completeReminderCount: document.getElementById('complete-reminder-count'),
 
-    // Profile Modal
-    modalProfile: document.getElementById('modal-profile'),
+    // Profile Sub-View
+    btnCloseProfileView: document.getElementById('btn-close-profile-view'),
     profileForm: document.getElementById('profile-form'),
     profileAvatars: document.getElementById('profile-avatars'),
     profileName: document.getElementById('profile-name'),
@@ -1105,6 +1110,7 @@
   let state = loadState();
   let sessionQueue = [];
   let isPracticeMode = false;
+  let isProfileOpen = false;
   let practiceCompletedCount = 0;
   let practiceTotalCount = 0;
   let selectedOnboardingAvatar = state.profile.avatar || '🚀';
@@ -1327,18 +1333,39 @@
   }
 
   function renderView() {
+    if (el.appVersionLabel) {
+      el.appVersionLabel.textContent = APP_VERSION;
+    }
+
     if (!state.profile.name) {
+      isProfileOpen = false;
       el.viewOnboarding.classList.remove('hidden');
-      el.viewApp.classList.add('hidden');
+      el.viewMission.classList.add('hidden');
+      el.viewProfile.classList.add('hidden');
+
       renderAvatarPicker(el.onboardingAvatars, selectedOnboardingAvatar, (emoji) => {
         selectedOnboardingAvatar = emoji;
+        updateLiveHeaderPreview(el.onboardingName.value, emoji);
       });
       renderRemindersList('onboarding');
+      updateLiveHeaderPreview(el.onboardingName.value, selectedOnboardingAvatar);
+      el.headerStreak.textContent = '0';
+      el.btnToggleSfx.textContent = state.profile.sfxEnabled ? '🔔' : '🔕';
+      el.tutorialBadge.classList.add('hidden');
       return;
     }
 
     el.viewOnboarding.classList.add('hidden');
-    el.viewApp.classList.remove('hidden');
+
+    if (isProfileOpen) {
+      el.viewMission.classList.add('hidden');
+      el.viewProfile.classList.remove('hidden');
+      renderHeaderAndStrip();
+      return;
+    }
+
+    el.viewProfile.classList.add('hidden');
+    el.viewMission.classList.remove('hidden');
 
     ensureTodayStats();
     if (!isPracticeMode) {
@@ -1346,6 +1373,12 @@
     }
     renderHeaderAndStrip();
     renderMissionArea();
+  }
+
+  function updateLiveHeaderPreview(typedName, avatar) {
+    el.headerAvatar.textContent = avatar || '🚀';
+    const clean = String(typedName || '').trim();
+    el.headerName.textContent = clean || 'Visitante';
   }
 
   function renderHeaderAndStrip() {
@@ -1596,7 +1629,7 @@
   });
 
   // Close modal when clicking backdrop
-  [el.modalProfile, el.modalPin, el.modalAdmin, el.modalTutorial, el.modalNews].forEach((backdrop) => {
+  [el.modalPin, el.modalAdmin, el.modalTutorial, el.modalNews].forEach((backdrop) => {
     backdrop.addEventListener('click', (e) => {
       if (e.target === backdrop) closeModal(backdrop);
     });
@@ -1851,7 +1884,9 @@
         closeModal(el.modalPin);
       }
     } else if (e.key === 'Escape') {
-      closeModal(el.modalProfile);
+      if (isProfileOpen) {
+        closeProfileView();
+      }
       closeModal(el.modalAdmin);
       closeModal(el.modalTutorial);
       closeModal(el.modalNews);
@@ -1988,20 +2023,19 @@
      EVENT LISTENERS
   ========================================================= */
 
-  // Multi-reminder editors & quick presets
+  // Multi-reminder editors
   el.btnOnboardingSaveRem.addEventListener('click', () => saveReminderFromEditor('onboarding'));
   el.btnOnboardingCancelRem.addEventListener('click', () => resetReminderEditor('onboarding'));
   el.btnProfileSaveRem.addEventListener('click', () => saveReminderFromEditor('profile'));
   el.btnProfileCancelRem.addEventListener('click', () => resetReminderEditor('profile'));
 
-  document.querySelectorAll('.preset-chip').forEach((chip) => {
-    chip.addEventListener('click', () => {
-      addPresetReminder(
-        chip.getAttribute('data-preset-target'),
-        chip.getAttribute('data-time'),
-        chip.getAttribute('data-label')
-      );
-    });
+  // Live header preview while typing name (onboarding & profile)
+  el.onboardingName.addEventListener('input', () => {
+    updateLiveHeaderPreview(el.onboardingName.value, selectedOnboardingAvatar);
+  });
+
+  el.profileName.addEventListener('input', () => {
+    updateLiveHeaderPreview(el.profileName.value, selectedProfileAvatar);
   });
 
   // Onboarding: Save Reminders (.ics) & Open Tutorial
@@ -2075,16 +2109,26 @@
     }
   });
 
-  // Header: Profile Modal
-  function openProfileModal(focusReminders = false) {
+  // Header & Sub-View: Profile and Reminders
+  function openProfileView(focusReminders = false) {
+    if (!state.profile.name) {
+      el.onboardingName.focus();
+      showToast('Digite seu nome abaixo para criar seu perfil! 😊', 'info');
+      return;
+    }
     selectedProfileAvatar = state.profile.avatar || '🚀';
     renderAvatarPicker(el.profileAvatars, selectedProfileAvatar, (emoji) => {
       selectedProfileAvatar = emoji;
+      updateLiveHeaderPreview(el.profileName.value || state.profile.name, emoji);
     });
     el.profileName.value = state.profile.name;
     resetReminderEditor('profile');
     renderRemindersList('profile');
-    openModal(el.modalProfile);
+    isProfileOpen = true;
+    renderView();
+    if (el.appScrollBody) {
+      el.appScrollBody.scrollTop = 0;
+    }
     if (focusReminders && el.profileRemindersSection) {
       setTimeout(() => {
         el.profileRemindersSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -2092,7 +2136,23 @@
     }
   }
 
-  el.btnOpenProfile.addEventListener('click', () => openProfileModal(false));
+  function closeProfileView() {
+    isProfileOpen = false;
+    renderView();
+    if (el.appScrollBody) {
+      el.appScrollBody.scrollTop = 0;
+    }
+  }
+
+  el.btnOpenProfile.addEventListener('click', () => {
+    if (isProfileOpen) {
+      closeProfileView();
+    } else {
+      openProfileView(false);
+    }
+  });
+
+  el.btnCloseProfileView.addEventListener('click', closeProfileView);
 
   el.btnProfileIcs.addEventListener('click', () => {
     downloadRemindersICS(el.profileName.value.trim(), state.profile.reminders);
@@ -2110,8 +2170,7 @@
     state.profile.avatar = selectedProfileAvatar;
     syncLegacyReminderTime();
     saveState();
-    closeModal(el.modalProfile);
-    renderView();
+    closeProfileView();
     showToast('Perfil e lembretes atualizados! ✨', 'success');
   });
 
@@ -2141,7 +2200,7 @@
   });
 
   el.btnViewReminders.addEventListener('click', () => {
-    openProfileModal(true);
+    openProfileView(true);
   });
 
   // Flashcard: Audio Buttons (en-US Normal & Turtle)
